@@ -67,6 +67,14 @@
       .person-btn{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 20px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;transition:border-color .15s, background .15s;}
       .person-btn:active{transform:scale(.97);}
       .person-btn.active{border-color:var(--accent);background:var(--do-bg);color:var(--do-ink);}
+      /* ---------- Pick gate (first open: choose your own name) ---------- */
+      .pick-gate{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 20px;text-align:center;}
+      .pick-gate h1{font-size:26px;font-weight:800;margin:0 0 8px;}
+      .pick-gate p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 20px;}
+      .pick-list{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto;}
+      .pick-btn{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:16px;font-size:20px;font-weight:800;cursor:pointer;font-family:inherit;}
+      .pick-btn:active{transform:scale(.98);}
+      html[data-hatch-view="widget"] #pickGate{display:none;}
       /* ---------- Today hero ---------- */
       .today-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;overflow:hidden;position:relative;}
       .today-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
@@ -79,6 +87,7 @@
       .badge.DO{background:var(--do-bg);color:var(--do-ink);}
       .badge.PH{background:var(--do-bg);color:var(--do-ink);}
       .badge.AL{background:var(--do-bg);color:var(--do-ink);}
+      .badge.DOAL{background:var(--do-bg);color:var(--do-ink);}
       .today-shift{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:14px 0 4px;font-variant-numeric:tabular-nums;}
       .today-shift small{font-size:22px;font-weight:700;color:var(--muted);}
       .today-times{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;}
@@ -154,6 +163,7 @@
       .day.DO{background:#b0e8bd;} .day.DO .s{color:var(--do-ink);}
       .day.PH{background:#b0e8bd;} .day.PH .s{color:var(--do-ink);}
       .day.AL{background:#b0e8bd;} .day.AL .s{color:var(--do-ink);}
+      .day.DOAL{background:#b0e8bd;} .day.DOAL .s{color:var(--do-ink);}
       @media (prefers-color-scheme: dark){
         .day.C{background:#5b4310;}
         .day.J1{background:#164e63;}
@@ -161,6 +171,7 @@
         .day.DO{background:#2c4a33;}
         .day.PH{background:#2c4a33;}
         .day.AL{background:#2c4a33;}
+        .day.DOAL{background:#2c4a33;}
       }
       .day.is-today{outline:2.5px solid var(--accent);outline-offset:-1px;}
       .day.selected{box-shadow:inset 0 0 0 2px var(--ink);}
@@ -204,6 +215,7 @@
       .w-day.DO{background:var(--do-bg);} .w-day.DO .ws{color:var(--do);}
       .w-day.PH{background:var(--do-bg);} .w-day.PH .ws{color:var(--do);}
       .w-day.AL{background:var(--do-bg);} .w-day.AL .ws{color:var(--do);}
+      .w-day.DOAL{background:var(--do-bg);} .w-day.DOAL .ws{color:var(--do);}
       .w-day.is-today{outline:2px solid var(--accent);outline-offset:-1px;}
       /* ---------- Widget sizes ---------- */
       html[data-hatch-size="small"] .w-card{padding:10px;justify-content:flex-start;}
@@ -245,7 +257,14 @@
     </section>
 
     <!-- App view -->
-    <main id="app" class="wrap">
+    <!-- First open: pick your own name (like the colleague multi-person page) -->
+    <section class="pick-gate wrap" id="pickGate" hidden>
+      <h1>请选择你的名字</h1>
+      <p>点一下自己的名字，这台手机以后打开就会直接显示你的班表，不会先看到别人的。</p>
+      <div class="pick-list" id="pickList"></div>
+    </section>
+
+    <main id="app" class="wrap" hidden>
       <!-- Person switcher (top) -->
       <div class="person-bar">
         <span class="person-label">看谁的班次</span>
@@ -343,17 +362,20 @@
               alarms: [ {t:"21:20", label:"起床", hint:"第一个闹钟"}, {t:"21:40", label:"洗漱", hint:"20 分钟后"}, {t:"21:55", label:"出门", hint:"离上班 1 小时 05 分"} ] },
         DO: { label: "DO 例假", short: "DO", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
         PH: { label: "PH 公众假期", short: "PH", start: null, end: null, nextDay: false, hours: "休息日 · 公众假期", alarms: [] },
-        AL: { label: "AL 年假", short: "AL", start: null, end: null, nextDay: false, hours: "休息日 · 年假", alarms: [] }
+        AL: { label: "AL 年假", short: "AL", start: null, end: null, nextDay: false, hours: "休息日 · 年假", alarms: [] },
+        DOAL: { label: "DO/AL 休息", short: "DO/AL", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] }
       };
-      function isRest(code){ return code==="DO" || code==="PH" || code==="AL"; }
+      function isRest(code){ return code==="DO" || code==="PH" || code==="AL" || code==="DOAL"; }
       function restShiftHtml(code){
         if (code==="PH") return '休息 <small>PH 公众假期</small>';
         if (code==="AL") return '休息 <small>AL 年假</small>';
+        if (code==="DOAL") return '休息 <small>DO/AL</small>';
         return '休息 <small>DO 例假</small>';
       }
       function restNote(code, when){
         if (code==="PH") return when+"是公众假期，不用上班，好好休息。";
         if (code==="AL") return when+"是年假，不用上班，好好休息。";
+        if (code==="DOAL") return when+"是 DO/AL，各半天休息，不用上班。";
         return when+"休息，不用设闹钟。";
       }
       // ===== 人员名单：以后加同事，只往 PEOPLE 里加一条数据即可，版式不用动 =====
@@ -373,14 +395,34 @@
               "DO","J1","J1","J1","J1","J1","J1","DO","AL","M",
               "M"
             ]
+          } },
+        // 黄仕鑫：只有 2026 年 12 月（2026-11-29 照片逐格核对），11 月没有他的数据。
+        // 12 月：J1 18 天（2–5、8–13、15–20、30–31 日），C 7 天（22–28 日），DO 5 天（1、6、7、21、29 日），DO/AL 各半 1 天（14 日），共 31 天。
+        // 他的 C、J1 与佩琳同一套班次时间（C 07:00–16:00、J1 14:30–23:30），闹钟组也一样；若他的班次时间不同再改。
+        { name: "黄仕鑫",
+          months: {
+            11: [null,
+              "DO","J1","J1","J1","J1","DO","DO","J1","J1","J1",
+              "J1","J1","J1","DOAL","J1","J1","J1","J1","J1","J1",
+              "DO","C","C","C","C","C","C","C","DO","J1",
+              "J1"
+            ]
           } }
       ];
       var PERSON_KEY = "shiftCalcPerson";
-      var currentPerson = 0; // 默认选中第一个人（佩琳）；若本机以前选过人，按本机记住的来
+      var currentPerson = -1; // 还没选人时为 -1：首次打开只显示选名字的名单，不默认显示任何人的班
       try {
         var savedName = localStorage.getItem(PERSON_KEY);
         if (savedName) PEOPLE.forEach(function(p, i){ if (p.name===savedName) currentPerson = i; });
       } catch(e){}
+      function hasSchedule(personIdx, monthIdx){
+        var p = PEOPLE[personIdx];
+        return !!(p && p.months[monthIdx]);
+      }
+      function firstMonthFor(personIdx){
+        var months = Object.keys(PEOPLE[personIdx].months).map(function(k){ return parseInt(k,10); }).sort();
+        return months.length ? months[0] : currentMonth;
+      }
       var WEEK = ["周日","周一","周二","周三","周四","周五","周六"];
       var now0 = new Date();
       // 日历默认显示当月（11 月在 11 月、12 月在 12 月）；不在 11–12 月时默认显示 12 月（最新一个月）。
@@ -443,11 +485,12 @@
             "今天 14:30 上班，23:30 下班。出门闹钟 13:30，上午可以多睡一会儿。";
         }
       } else {
-        tBadge.textContent = "不在 11–12 月排班内";
+        var hasMonth = hasSchedule(currentPerson, now.getMonth());
+        tBadge.textContent = hasMonth ? "不在 11–12 月排班内" : "这个月还没有排班";
         tBadge.className = "badge DO";
         tShift.innerHTML = "暂无排班";
-        tTimes.innerHTML = "当前日期不在 2026 年 11–12 月排班表范围内";
-        tNote.textContent = "下面可以手动点班次查看时间和闹钟。";
+        tTimes.innerHTML = hasMonth ? "当前日期不在 2026 年 11–12 月排班表范围内" : "这个月还没有"+PEOPLE[currentPerson].name+"的排班表";
+        tNote.textContent = hasMonth ? "下面可以手动点班次查看时间和闹钟。" : "只有 12 月的班表，点上面 12 月可以看。";
       }
       }
 
@@ -480,12 +523,13 @@
             "明天 14:30 上班，23:30 下班。闹钟 12:50 起，记得提前开好 J1 班闹钟组。";
         }
       } else {
-        tmBadge.textContent = "不在 11–12 月排班内";
+        var hasMonthTm = hasSchedule(currentPerson, tomorrow.getMonth());
+        tmBadge.textContent = hasMonthTm ? "不在 11–12 月排班内" : "这个月还没有排班";
         tmBadge.className = "badge DO";
         tmShift.innerHTML = "暂无排班";
-        tmTimes.innerHTML = "明天不在 2026 年 11–12 月排班表范围内";
+        tmTimes.innerHTML = hasMonthTm ? "明天不在 2026 年 11–12 月排班表范围内" : "这个月还没有"+PEOPLE[currentPerson].name+"的排班表";
         tmAlarms.innerHTML = "";
-        tmNote.textContent = "下面可以手动点班次查看时间和闹钟。";
+        tmNote.textContent = hasMonthTm ? "下面可以手动点班次查看时间和闹钟。" : "只有 12 月的班表，点上面 12 月可以看。";
       }
       }
 
@@ -512,7 +556,7 @@
         detailTitle.innerHTML = s.label + "<em>"+dateText+"</em>";
         detailHours.textContent = s.hours;
         if (isRest(code)){
-          var restText = code==="PH" ? "这天是公众假期。" : code==="AL" ? "这天是年假。" : "这天是 DO 例假。";
+          var restText = code==="PH" ? "这天是公众假期。" : code==="AL" ? "这天是年假。" : code==="DOAL" ? "这天是 DO/AL，各半天休息。" : "这天是 DO 例假。";
           detailBody.innerHTML = '<div class="rest-box"><div class="big">🌙 休息日，不用设闹钟</div><p>'+restText+'把闹钟组关掉，睡到自然醒。<br>记得看一眼明天的班次，提前开好对应闹钟。</p></div>';
           return;
         }
@@ -544,11 +588,29 @@
         var monthNum = currentMonth+1;
         document.getElementById("calTitle").textContent = "2026 年 "+monthNum+" 月整月排班";
         document.getElementById("calMonthLabel").textContent = monthNum+" 月";
+        if (!schedule){
+          var avail = Object.keys(PEOPLE[currentPerson].months).map(function(k){ return (parseInt(k,10)+1)+" 月"; }).join("、");
+          document.getElementById("calSub").textContent = "这个月还没有"+PEOPLE[currentPerson].name+"的排班表，只有"+avail+"的。";
+          calGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px 0;margin:0;">这个月还没有排班表，点上面切到有排班的月份。</p>';
+          document.getElementById("statC").textContent = 0;
+          document.getElementById("statJ1").textContent = 0;
+          document.getElementById("statM").textContent = 0;
+          document.getElementById("statDO").textContent = 0;
+          document.getElementById("statPH").textContent = 0;
+          document.getElementById("statAL").textContent = 0;
+          document.querySelectorAll(".month-btn").forEach(function(b){
+            b.classList.toggle("active", parseInt(b.getAttribute("data-month"),10)===currentMonth);
+          });
+          detailTitle.textContent = "暂无排班";
+          detailHours.textContent = "—";
+          detailBody.innerHTML = '<div class="rest-box"><div class="big">这个月还没有排班表</div><p>'+PEOPLE[currentPerson].name+'只有'+avail+'的班表，点上面切过去看。</p></div>';
+          return;
+        }
         document.getElementById("calSub").textContent = "按"+PEOPLE[currentPerson].name+" "+monthNum+" 月的排班表排的。点任意一天，下方详情会跳到那天；带绿框的是今天。";
         var html = "";
         var firstDow = new Date(2026,currentMonth,1).getDay();
         for (var i=0;i<firstDow;i++) html += '<span class="day empty"></span>';
-        var counts = { C:0, J1:0, M:0, DO:0, PH:0, AL:0 };
+        var counts = { C:0, J1:0, M:0, DO:0, PH:0, AL:0, DOAL:0 };
         var days = MONTH_DAYS[currentMonth];
         for (var d=1; d<=days; d++){
           var code = schedule[d];
@@ -560,7 +622,7 @@
         document.getElementById("statC").textContent = counts.C;
         document.getElementById("statJ1").textContent = counts.J1;
         document.getElementById("statM").textContent = counts.M;
-        document.getElementById("statDO").textContent = counts.DO;
+        document.getElementById("statDO").textContent = counts.DO + counts.DOAL;
         document.getElementById("statPH").textContent = counts.PH;
         document.getElementById("statAL").textContent = counts.AL;
         document.querySelectorAll(".month-btn").forEach(function(b){
@@ -582,7 +644,9 @@
             currentMonth = m;
             renderCalendar();
             // 切月后详情默认显示该月今天（若今天在该月），否则显示该月 1 日
-            if (now.getFullYear()===2026 && now.getMonth()===currentMonth){
+            if (!scheduleFor(currentPerson, currentMonth)){
+              // renderCalendar 已把详情设为“暂无排班”，这里不用再动
+            } else if (now.getFullYear()===2026 && now.getMonth()===currentMonth){
               renderDetail(todayCode || "C", now.getDate(), 2026, currentMonth);
             } else {
               var s1 = scheduleFor(currentPerson, currentMonth)[1];
@@ -603,29 +667,48 @@
         } else {
           selectedDay = null; selectedYear = 2026; selectedMonth = currentMonth;
         }
-        renderDetail(selectedCode, selectedDay, selectedYear, selectedMonth);
+        if (scheduleFor(currentPerson, currentMonth)){
+          renderDetail(selectedCode, selectedDay, selectedYear, selectedMonth);
+        }
         document.querySelectorAll(".person-btn").forEach(function(b, i){
           b.classList.toggle("active", i===currentPerson);
         });
       }
+      // 选人：记到本机（各手机独立），切到他有排班的月份，再渲染
+      function choosePerson(idx, save){
+        currentPerson = idx;
+        if (save !== false){ try { localStorage.setItem(PERSON_KEY, PEOPLE[idx].name); } catch(e){} }
+        document.getElementById("pickGate").hidden = true;
+        document.getElementById("app").hidden = false;
+        if (!hasSchedule(currentPerson, currentMonth)) currentMonth = firstMonthFor(currentPerson);
+        renderPerson();
+      }
       var personList = document.getElementById("personList");
+      var pickList = document.getElementById("pickList");
       PEOPLE.forEach(function(p, i){
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "person-btn";
         btn.textContent = p.name;
         btn.addEventListener("click", function(){
-          if (currentPerson !== i){
-            currentPerson = i;
-            try { localStorage.setItem(PERSON_KEY, PEOPLE[i].name); } catch(e){}
-            renderPerson();
-          }
+          if (currentPerson !== i) choosePerson(i);
         });
         personList.appendChild(btn);
+        var pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "pick-btn";
+        pick.textContent = p.name;
+        pick.addEventListener("click", function(){ choosePerson(i); });
+        pickList.appendChild(pick);
       });
 
-      // initial render = default person （佩琳）, detail = today
-      renderPerson();
+      // initial: 本机选过人就直接显示他，没选过就只显示选名字的名单
+      if (currentPerson >= 0){
+        choosePerson(currentPerson, false);
+      } else {
+        document.getElementById("pickGate").hidden = false;
+        document.getElementById("app").hidden = true;
+      }
 
       // ===== Widget: top = today, bottom = tomorrow (+ week strip on large) =====
       var wSize = document.documentElement.getAttribute("data-hatch-size") || "";
