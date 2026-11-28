@@ -77,6 +77,8 @@
       .badge.J1{background:var(--j-bg);color:var(--j-ink);}
       .badge.M{background:var(--m-bg);color:var(--m-ink);}
       .badge.DO{background:var(--do-bg);color:var(--do-ink);}
+      .badge.PH{background:var(--do-bg);color:var(--do-ink);}
+      .badge.AL{background:var(--do-bg);color:var(--do-ink);}
       .today-shift{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:14px 0 4px;font-variant-numeric:tabular-nums;}
       .today-shift small{font-size:22px;font-weight:700;color:var(--muted);}
       .today-times{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;}
@@ -145,20 +147,31 @@
       .day .d{font-size:16px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
       .day .s{font-size:11px;font-weight:800;line-height:1;}
       .day.empty{background:transparent;cursor:default;min-height:52px;}
-      /* 日历格底色加深：只改日历，不动徽章和班次按钮 */
+      /* 日历格底色加深：只改日历，不动徽章和班次按钮（2026-11-27 线上版已有，更新 12 月时保留） */
       .day.C{background:#fde68a;} .day.C .s{color:var(--c-ink);}
       .day.J1{background:#a5e3f2;} .day.J1 .s{color:var(--j-ink);}
       .day.M{background:#bfdbfe;} .day.M .s{color:var(--m-ink);}
       .day.DO{background:#b0e8bd;} .day.DO .s{color:var(--do-ink);}
+      .day.PH{background:#b0e8bd;} .day.PH .s{color:var(--do-ink);}
+      .day.AL{background:#b0e8bd;} .day.AL .s{color:var(--do-ink);}
       @media (prefers-color-scheme: dark){
         .day.C{background:#5b4310;}
         .day.J1{background:#164e63;}
         .day.M{background:#274a6e;}
         .day.DO{background:#2c4a33;}
+        .day.PH{background:#2c4a33;}
+        .day.AL{background:#2c4a33;}
       }
       .day.is-today{outline:2.5px solid var(--accent);outline-offset:-1px;}
       .day.selected{box-shadow:inset 0 0 0 2px var(--ink);}
-      .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;}
+      .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+      /* ---------- Month switcher ---------- */
+      .month-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+      .month-label{font-size:14px;font-weight:700;color:var(--muted);}
+      .month-list{display:flex;gap:8px;flex-wrap:wrap;}
+      .month-btn{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 20px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;transition:border-color .15s, background .15s;}
+      .month-btn:active{transform:scale(.97);}
+      .month-btn.active{border-color:var(--accent);background:var(--do-bg);color:var(--do-ink);}
       .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;}
       .stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;}
       .stat span{font-size:12px;color:var(--muted);font-weight:700;}
@@ -189,6 +202,8 @@
       .w-day.J1{background:var(--j-bg);} .w-day.J1 .ws{color:var(--j);}
       .w-day.M{background:var(--m-bg);} .w-day.M .ws{color:var(--m);}
       .w-day.DO{background:var(--do-bg);} .w-day.DO .ws{color:var(--do);}
+      .w-day.PH{background:var(--do-bg);} .w-day.PH .ws{color:var(--do);}
+      .w-day.AL{background:var(--do-bg);} .w-day.AL .ws{color:var(--do);}
       .w-day.is-today{outline:2px solid var(--accent);outline-offset:-1px;}
       /* ---------- Widget sizes ---------- */
       html[data-hatch-size="small"] .w-card{padding:10px;justify-content:flex-start;}
@@ -262,16 +277,24 @@
       </section>
 
       <!-- Calendar -->
-      <h2>2026 年 11 月整月排班</h2>
+      <div class="month-bar">
+        <span class="month-label">月份</span>
+        <div class="month-list" role="group" aria-label="选择月份">
+          <button type="button" class="month-btn" data-month="10">11 月</button>
+          <button type="button" class="month-btn" data-month="11">12 月</button>
+        </div>
+      </div>
+      <h2 id="calTitle">2026 年 11 月整月排班</h2>
       <p class="sub" id="calSub">按你 11 月的排班表排的。点任意一天，下方详情会跳到那天；带绿框的是今天。</p>
       <div class="cal">
         <div class="cal-head">
-          <b>11 月</b>
+          <b id="calMonthLabel">11 月</b>
           <div class="legend">
             <span><i style="background:var(--c)"></i>C 早班</span>
             <span><i style="background:var(--j)"></i>J1 午班</span>
             <span><i style="background:var(--m)"></i>M 夜班</span>
             <span><i style="background:var(--do)"></i>DO 休息</span>
+            <span><i style="background:var(--do)"></i>PH / AL 休息</span>
           </div>
         </div>
         <div class="cal-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -282,6 +305,8 @@
         <div class="stat"><b id="statJ1">7</b><span>J1 班 · 天</span></div>
         <div class="stat"><b id="statM">3</b><span>M 班 · 天</span></div>
         <div class="stat"><b id="statDO">6</b><span>DO 休息 · 天</span></div>
+        <div class="stat"><b id="statPH">0</b><span>PH 假期 · 天</span></div>
+        <div class="stat"><b id="statAL">0</b><span>AL 年假 · 天</span></div>
       </div>
 
       <!-- Picker -->
@@ -303,7 +328,7 @@
         <div id="detailBody"></div>
       </section>
 
-      <footer>班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。12 月排班出来后，把新表发我就能换上。</footer>
+      <footer>班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。11 月 + 12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。</footer>
     </main>
 
     <script>
@@ -316,29 +341,68 @@
               alarms: [ {t:"12:50", label:"起床", hint:"第一个闹钟"}, {t:"13:10", label:"洗漱", hint:"20 分钟后"}, {t:"13:30", label:"出门", hint:"离上班 1 小时"} ] },
         M:  { label: "M 班", short: "M",  start: "23:00", end: "08:00", nextDay: true, hours: "9 小时 · 通宵夜班",
               alarms: [ {t:"21:20", label:"起床", hint:"第一个闹钟"}, {t:"21:40", label:"洗漱", hint:"20 分钟后"}, {t:"21:55", label:"出门", hint:"离上班 1 小时 05 分"} ] },
-        DO: { label: "DO 例假", short: "DO", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] }
+        DO: { label: "DO 例假", short: "DO", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
+        PH: { label: "PH 公众假期", short: "PH", start: null, end: null, nextDay: false, hours: "休息日 · 公众假期", alarms: [] },
+        AL: { label: "AL 年假", short: "AL", start: null, end: null, nextDay: false, hours: "休息日 · 年假", alarms: [] }
       };
+      function isRest(code){ return code==="DO" || code==="PH" || code==="AL"; }
+      function restShiftHtml(code){
+        if (code==="PH") return '休息 <small>PH 公众假期</small>';
+        if (code==="AL") return '休息 <small>AL 年假</small>';
+        return '休息 <small>DO 例假</small>';
+      }
+      function restNote(code, when){
+        if (code==="PH") return when+"是公众假期，不用上班，好好休息。";
+        if (code==="AL") return when+"是年假，不用上班，好好休息。";
+        return when+"休息，不用设闹钟。";
+      }
       // ===== 人员名单：以后加同事，只往 PEOPLE 里加一条数据即可，版式不用动 =====
-      // schedule 是这个人 2026 年 11 月的排班，index = 日期 1..30（第 0 位留空）。
+      // months 里 10 = 2026 年 11 月（30 天），11 = 2026 年 12 月（31 天）；每条 schedule 第 0 位留空，index = 日期。
+      // 12 月佩琳（2026-11-29 照片逐格核对）：C 5 天（1–5 日），J1 12 天（7–12、22–27 日），M 7 天（15–19、30–31 日），DO 5 天（6、13、14、21、28 日），PH 1 天（20 日），AL 1 天（29 日），共 31 天。
       var PEOPLE = [
         { name: "佩琳",
-          schedule: [null,
-            "C","DO","C","C","C","C","J1","J1","J1","DO",
-            "J1","J1","J1","J1","DO","DO","C","C","C","C",
-            "C","C","M","M","M","DO","DO","C","C","C"
-          ] }
+          months: {
+            10: [null,
+              "C","DO","C","C","C","C","J1","J1","J1","DO",
+              "J1","J1","J1","J1","DO","DO","C","C","C","C",
+              "C","C","M","M","M","DO","DO","C","C","C"
+            ],
+            11: [null,
+              "C","C","C","C","C","DO","J1","J1","J1","J1",
+              "J1","J1","DO","DO","M","M","M","M","M","PH",
+              "DO","J1","J1","J1","J1","J1","J1","DO","AL","M",
+              "M"
+            ]
+          } }
       ];
-      var currentPerson = 0; // 默认选中第一个人（佩琳）
+      var PERSON_KEY = "shiftCalcPerson";
+      var currentPerson = 0; // 默认选中第一个人（佩琳）；若本机以前选过人，按本机记住的来
+      try {
+        var savedName = localStorage.getItem(PERSON_KEY);
+        if (savedName) PEOPLE.forEach(function(p, i){ if (p.name===savedName) currentPerson = i; });
+      } catch(e){}
       var WEEK = ["周日","周一","周二","周三","周四","周五","周六"];
+      var now0 = new Date();
+      // 日历默认显示当月（11 月在 11 月、12 月在 12 月）；不在 11–12 月时默认显示 12 月（最新一个月）。
+      var currentMonth = (now0.getFullYear()===2026 && (now0.getMonth()===10 || now0.getMonth()===11)) ? now0.getMonth() : 11;
 
+      function scheduleFor(personIdx, monthIdx){
+        var p = PEOPLE[personIdx];
+        if (!p) return null;
+        return p.months[monthIdx] || null;
+      }
       function shiftOfDate(d){
-        if (d.getFullYear()===2026 && d.getMonth()===10) return PEOPLE[currentPerson].schedule[d.getDate()];
-        return null;
+        if (d.getFullYear()!==2026) return null;
+        var sched = scheduleFor(currentPerson, d.getMonth());
+        if (!sched) return null;
+        return sched[d.getDate()] || null;
       }
       // 小组件固定显示第一个人（佩琳）的班次
       function shiftOfDateFirst(d){
-        if (d.getFullYear()===2026 && d.getMonth()===10) return PEOPLE[0].schedule[d.getDate()];
-        return null;
+        if (d.getFullYear()!==2026) return null;
+        var sched = scheduleFor(0, d.getMonth());
+        if (!sched) return null;
+        return sched[d.getDate()] || null;
       }
       function fmtDate(d){
         return d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · "+WEEK[d.getDay()];
@@ -361,13 +425,13 @@
 
       if (todayCode){
         var s = SHIFTS[todayCode];
-        tBadge.textContent = todayCode==="DO" ? "今天休息" : "今天上班";
+        tBadge.textContent = isRest(todayCode) ? "今天休息" : "今天上班";
         tBadge.className = "badge "+todayCode;
-        if (todayCode==="DO"){
-          tShift.innerHTML = "休息 <small>DO 例假</small>";
+        if (isRest(todayCode)){
+          tShift.innerHTML = restShiftHtml(todayCode);
           tTimes.innerHTML = "今天不用上班";
           tAlarms.innerHTML = "";
-          tNote.textContent = "闹钟可以关掉，好好休息。";
+          tNote.textContent = todayCode==="DO" ? "闹钟可以关掉，好好休息。" : restNote(todayCode, "今天");
         } else {
           tShift.innerHTML = s.label.replace(" ","&nbsp;") + " <small>"+(todayCode==="M"?"夜班":"")+"</small>";
           tTimes.innerHTML = "<span>上班</span> "+s.start+" &nbsp;→&nbsp; <span>下班</span> "+s.end+(s.nextDay?' <span>(次日)</span>':"");
@@ -379,11 +443,11 @@
             "今天 14:30 上班，23:30 下班。出门闹钟 13:30，上午可以多睡一会儿。";
         }
       } else {
-        tBadge.textContent = "不在 11 月排班内";
+        tBadge.textContent = "不在 11–12 月排班内";
         tBadge.className = "badge DO";
         tShift.innerHTML = "暂无排班";
-        tTimes.innerHTML = "当前日期不在 2026 年 11 月排班表范围内";
-        tNote.textContent = "下面可以手动点班次查看时间和闹钟；12 月排班表发我后就能续上。";
+        tTimes.innerHTML = "当前日期不在 2026 年 11–12 月排班表范围内";
+        tNote.textContent = "下面可以手动点班次查看时间和闹钟。";
       }
       }
 
@@ -398,13 +462,13 @@
       var tmNote = document.getElementById("tomorrowNote");
       if (tomorrowCode){
         var ts2 = SHIFTS[tomorrowCode];
-        tmBadge.textContent = tomorrowCode==="DO" ? "明天休息" : "明天上班";
+        tmBadge.textContent = isRest(tomorrowCode) ? "明天休息" : "明天上班";
         tmBadge.className = "badge "+tomorrowCode;
-        if (tomorrowCode==="DO"){
-          tmShift.innerHTML = "休息 <small>DO 例假</small>";
+        if (isRest(tomorrowCode)){
+          tmShift.innerHTML = restShiftHtml(tomorrowCode);
           tmTimes.innerHTML = "明天不用上班";
           tmAlarms.innerHTML = "";
-          tmNote.textContent = "明天休息，不用设闹钟。";
+          tmNote.textContent = tomorrowCode==="DO" ? "明天休息，不用设闹钟。" : restNote(tomorrowCode, "明天");
         } else {
           tmShift.innerHTML = ts2.label.replace(" ","&nbsp;") + " <small>"+(tomorrowCode==="M"?"夜班":"")+"</small>";
           tmTimes.innerHTML = "<span>上班</span> "+ts2.start+" &nbsp;→&nbsp; <span>下班</span> "+ts2.end+(ts2.nextDay?' <span>(次日)</span>':"");
@@ -416,12 +480,12 @@
             "明天 14:30 上班，23:30 下班。闹钟 12:50 起，记得提前开好 J1 班闹钟组。";
         }
       } else {
-        tmBadge.textContent = "不在 11 月排班内";
+        tmBadge.textContent = "不在 11–12 月排班内";
         tmBadge.className = "badge DO";
         tmShift.innerHTML = "暂无排班";
-        tmTimes.innerHTML = "明天不在 2026 年 11 月排班表范围内";
+        tmTimes.innerHTML = "明天不在 2026 年 11–12 月排班表范围内";
         tmAlarms.innerHTML = "";
-        tmNote.textContent = "12 月排班表发我后就能续上。";
+        tmNote.textContent = "下面可以手动点班次查看时间和闹钟。";
       }
       }
 
@@ -430,10 +494,13 @@
       var detailHours = document.getElementById("detailHours");
       var detailBody = document.getElementById("detailBody");
       var selectedCode = todayCode || "C";
-      var selectedDay = (now.getFullYear()===2026 && now.getMonth()===10) ? now.getDate() : null;
+      var selectedDay = (now.getFullYear()===2026 && (now.getMonth()===10 || now.getMonth()===11)) ? now.getDate() : null;
+      var selectedYear = 2026;
+      var selectedMonth = currentMonth;
 
-      function renderDetail(code, dayNum){
+      function renderDetail(code, dayNum, y, m){
         selectedCode = code;
+        if (dayNum){ selectedYear = y; selectedMonth = m; }
         var s = SHIFTS[code];
         document.querySelectorAll(".shift-btn").forEach(function(b){
           b.classList.toggle("active", b.getAttribute("data-shift")===code);
@@ -441,11 +508,12 @@
         document.querySelectorAll(".day[data-day]").forEach(function(el){
           el.classList.toggle("selected", dayNum && parseInt(el.getAttribute("data-day"),10)===dayNum);
         });
-        var dateText = dayNum ? "11 月 "+dayNum+" 日 · "+WEEK[new Date(2026,10,dayNum).getDay()] : "任意一天";
+        var dateText = dayNum ? (m+1)+" 月 "+dayNum+" 日 · "+WEEK[new Date(y,m,dayNum).getDay()] : "任意一天";
         detailTitle.innerHTML = s.label + "<em>"+dateText+"</em>";
         detailHours.textContent = s.hours;
-        if (code==="DO"){
-          detailBody.innerHTML = '<div class="rest-box"><div class="big">🌙 休息日，不用设闹钟</div><p>这天是 DO 例假。把闹钟组关掉，睡到自然醒。<br>记得看一眼明天的班次，提前开好对应闹钟。</p></div>';
+        if (isRest(code)){
+          var restText = code==="PH" ? "这天是公众假期。" : code==="AL" ? "这天是年假。" : "这天是 DO 例假。";
+          detailBody.innerHTML = '<div class="rest-box"><div class="big">🌙 休息日，不用设闹钟</div><p>'+restText+'把闹钟组关掉，睡到自然醒。<br>记得看一眼明天的班次，提前开好对应闹钟。</p></div>';
           return;
         }
         detailBody.innerHTML =
@@ -468,36 +536,61 @@
         });
       });
 
-      // ===== Calendar + stats: Nov 2026 starts on Sunday =====
+      // ===== Calendar + stats =====
+      var MONTH_DAYS = { 10: 30, 11: 31 };
       var calGrid = document.getElementById("calGrid");
       function renderCalendar(){
-        var schedule = PEOPLE[currentPerson].schedule;
-        document.getElementById("calSub").textContent = "按"+PEOPLE[currentPerson].name+" 11 月的排班表排的。点任意一天，下方详情会跳到那天；带绿框的是今天。";
+        var schedule = scheduleFor(currentPerson, currentMonth);
+        var monthNum = currentMonth+1;
+        document.getElementById("calTitle").textContent = "2026 年 "+monthNum+" 月整月排班";
+        document.getElementById("calMonthLabel").textContent = monthNum+" 月";
+        document.getElementById("calSub").textContent = "按"+PEOPLE[currentPerson].name+" "+monthNum+" 月的排班表排的。点任意一天，下方详情会跳到那天；带绿框的是今天。";
         var html = "";
-        // Nov 1 2026 = Sunday -> 0 blanks if week starts Sunday
-        var firstDow = new Date(2026,10,1).getDay(); // 0
+        var firstDow = new Date(2026,currentMonth,1).getDay();
         for (var i=0;i<firstDow;i++) html += '<span class="day empty"></span>';
-        var counts = { C:0, J1:0, M:0, DO:0 };
-        for (var d=1; d<=30; d++){
+        var counts = { C:0, J1:0, M:0, DO:0, PH:0, AL:0 };
+        var days = MONTH_DAYS[currentMonth];
+        for (var d=1; d<=days; d++){
           var code = schedule[d];
           counts[code]++;
-          var isToday = (now.getFullYear()===2026 && now.getMonth()===10 && now.getDate()===d);
-          html += '<button type="button" class="day '+code+(isToday?" is-today":"")+'" data-day="'+d+'" aria-label="11月'+d+'日 '+SHIFTS[code].label+'"><span class="d">'+d+'</span><span class="s">'+SHIFTS[code].short+'</span></button>';
+          var isToday = (now.getFullYear()===2026 && now.getMonth()===currentMonth && now.getDate()===d);
+          html += '<button type="button" class="day '+code+(isToday?" is-today":"")+'" data-day="'+d+'" aria-label="'+monthNum+'月'+d+'日 '+SHIFTS[code].label+'"><span class="d">'+d+'</span><span class="s">'+SHIFTS[code].short+'</span></button>';
         }
         calGrid.innerHTML = html;
         document.getElementById("statC").textContent = counts.C;
         document.getElementById("statJ1").textContent = counts.J1;
         document.getElementById("statM").textContent = counts.M;
         document.getElementById("statDO").textContent = counts.DO;
+        document.getElementById("statPH").textContent = counts.PH;
+        document.getElementById("statAL").textContent = counts.AL;
+        document.querySelectorAll(".month-btn").forEach(function(b){
+          b.classList.toggle("active", parseInt(b.getAttribute("data-month"),10)===currentMonth);
+        });
         calGrid.querySelectorAll(".day[data-day]").forEach(function(el){
           el.addEventListener("click", function(){
             var dayNum = parseInt(el.getAttribute("data-day"),10);
             selectedDay = dayNum;
-            renderDetail(PEOPLE[currentPerson].schedule[dayNum], dayNum);
+            renderDetail(scheduleFor(currentPerson, currentMonth)[dayNum], dayNum, 2026, currentMonth);
             document.querySelector(".detail").scrollIntoView({behavior:"smooth", block:"nearest"});
           });
         });
       }
+      document.querySelectorAll(".month-btn").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var m = parseInt(btn.getAttribute("data-month"),10);
+          if (currentMonth !== m){
+            currentMonth = m;
+            renderCalendar();
+            // 切月后详情默认显示该月今天（若今天在该月），否则显示该月 1 日
+            if (now.getFullYear()===2026 && now.getMonth()===currentMonth){
+              renderDetail(todayCode || "C", now.getDate(), 2026, currentMonth);
+            } else {
+              var s1 = scheduleFor(currentPerson, currentMonth)[1];
+              renderDetail(s1, 1, 2026, currentMonth);
+            }
+          }
+        });
+      });
 
       // ===== Person switcher + full re-render =====
       function renderPerson(){
@@ -505,8 +598,12 @@
         renderTomorrow();
         renderCalendar();
         selectedCode = todayCode || "C";
-        selectedDay = (now.getFullYear()===2026 && now.getMonth()===10) ? now.getDate() : null;
-        renderDetail(selectedCode, selectedDay);
+        if (now.getFullYear()===2026 && (now.getMonth()===10 || now.getMonth()===11)){
+          selectedDay = now.getDate(); selectedYear = 2026; selectedMonth = now.getMonth();
+        } else {
+          selectedDay = null; selectedYear = 2026; selectedMonth = currentMonth;
+        }
+        renderDetail(selectedCode, selectedDay, selectedYear, selectedMonth);
         document.querySelectorAll(".person-btn").forEach(function(b, i){
           b.classList.toggle("active", i===currentPerson);
         });
@@ -518,7 +615,11 @@
         btn.className = "person-btn";
         btn.textContent = p.name;
         btn.addEventListener("click", function(){
-          if (currentPerson !== i){ currentPerson = i; renderPerson(); }
+          if (currentPerson !== i){
+            currentPerson = i;
+            try { localStorage.setItem(PERSON_KEY, PEOPLE[i].name); } catch(e){}
+            renderPerson();
+          }
         });
         personList.appendChild(btn);
       });
@@ -534,22 +635,22 @@
       tomorrowCode = shiftOfDateFirst(tomorrow);
       if (todayCode){
         var ws = SHIFTS[todayCode];
-        document.getElementById("wShift").textContent = todayCode==="DO" ? "休息 DO" : ws.label;
-        document.getElementById("wTimes").textContent = todayCode==="DO" ? "今天不用上班" :
+        document.getElementById("wShift").textContent = isRest(todayCode) ? "休息 "+todayCode : ws.label;
+        document.getElementById("wTimes").textContent = isRest(todayCode) ? "今天不用上班" :
           wCompact ? ws.start+" → "+ws.end+(ws.nextDay?" 次日":"") :
                      ws.start+" 上班 → "+ws.end+(ws.nextDay?" (次日)":"")+" 下班";
-        document.getElementById("wAlarms").textContent = todayCode==="DO" ? "不用设闹钟" : "闹钟 "+ws.alarms.map(function(a){return a.t+" "+a.label;}).join(" · ");
+        document.getElementById("wAlarms").textContent = isRest(todayCode) ? "不用设闹钟" : "闹钟 "+ws.alarms.map(function(a){return a.t+" "+a.label;}).join(" · ");
       } else {
         document.getElementById("wShift").textContent = "暂无排班";
-        document.getElementById("wTimes").textContent = "不在 11 月排班内";
+        document.getElementById("wTimes").textContent = "不在 11–12 月排班内";
         document.getElementById("wAlarms").textContent = "";
       }
       var wTm = document.getElementById("wTomorrow");
       var wTmA = document.getElementById("wTmAlarms");
       if (tomorrowCode){
         var wts = SHIFTS[tomorrowCode];
-        wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> "+(tomorrowCode==="DO" ? (wCompact ? "休息 DO" : "休息 DO · 不用上班") : wCompact ? wts.short+" 班 "+wts.start : wts.label+" · "+wts.start+" 上班");
-        wTmA.textContent = tomorrowCode==="DO" ? "明天休息，不用设闹钟" : "明天闹钟 "+wts.alarms.map(function(a){return a.t;}).join(" · ");
+        wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> "+(isRest(tomorrowCode) ? (wCompact ? "休息 "+tomorrowCode : "休息 "+tomorrowCode+" · 不用上班") : wCompact ? wts.short+" 班 "+wts.start : wts.label+" · "+wts.start+" 上班");
+        wTmA.textContent = isRest(tomorrowCode) ? "明天休息，不用设闹钟" : "明天闹钟 "+wts.alarms.map(function(a){return a.t;}).join(" · ");
       } else {
         wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> 暂无排班";
         wTmA.textContent = "";
