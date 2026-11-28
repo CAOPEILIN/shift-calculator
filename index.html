@@ -490,6 +490,7 @@
         tBadge.className = "badge DO";
         tShift.innerHTML = "暂无排班";
         tTimes.innerHTML = hasMonth ? "当前日期不在 2026 年 11–12 月排班表范围内" : "这个月还没有"+PEOPLE[currentPerson].name+"的排班表";
+        tAlarms.innerHTML = "";
         tNote.textContent = hasMonth ? "下面可以手动点班次查看时间和闹钟。" : "只有 12 月的班表，点上面 12 月可以看。";
       }
       }
@@ -661,13 +662,14 @@
         renderToday();
         renderTomorrow();
         renderCalendar();
-        selectedCode = todayCode || "C";
-        if (now.getFullYear()===2026 && (now.getMonth()===10 || now.getMonth()===11)){
-          selectedDay = now.getDate(); selectedYear = 2026; selectedMonth = now.getMonth();
-        } else {
-          selectedDay = null; selectedYear = 2026; selectedMonth = currentMonth;
-        }
         if (scheduleFor(currentPerson, currentMonth)){
+          if (todayCode && now.getFullYear()===2026 && now.getMonth()===currentMonth){
+            selectedCode = todayCode;
+            selectedDay = now.getDate(); selectedYear = 2026; selectedMonth = now.getMonth();
+          } else {
+            selectedCode = scheduleFor(currentPerson, currentMonth)[1];
+            selectedDay = 1; selectedYear = 2026; selectedMonth = currentMonth;
+          }
           renderDetail(selectedCode, selectedDay, selectedYear, selectedMonth);
         }
         document.querySelectorAll(".person-btn").forEach(function(b, i){
