@@ -420,6 +420,154 @@
             ]
           } }
       ];
+      // ===== 当日班次名单（数据-only）：只含佩琳 2026-11-29 亲口确认的 11 个名字里的另外 9 人 =====
+      // 他们不进 PEOPLE，不出现在选人名单里，没有个人页面、没有闹钟；数据只用来算“今天/明天谁上什么班”。
+      // 12 月：2026-11-29 12 月出勤表逐格核对；11 月只有 23–30 日（11 月照片逐格核对，29 日刘依桐为 AL/G 各半格），1–22 日无记录（NA）。
+      // 那 3 个名字没定的人（钟健鸿/练健伦、邓鸿冰/邓涵冰、区健伟/区健恒）和其他 6 人（陈焕强、朱晓婷、殷健瑜、陈文、赖永健、方炳成）不在名单里，佩琳说只加她提过的 11 个名字。
+      var ROSTER = [
+        { name: "梁云峰", months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","J","DO","DO","AL","J","J","J","J"
+            ],
+            11: [null,
+              "J","J","J","AL","AL","J","J","J","J","J",
+              "DO","DO","J","J","J","J","DO","J","J","J",
+              "J","DO","J","J","J","DO","J","J","J","J",
+              "DO"
+            ]
+          } },
+        { name: "胡艳", months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","AL","D","D","D","D","D","DO","D"
+            ],
+            11: [null,
+              "D","D","D","D","D","DO","DO","D","D","D",
+              "D","D","DO","DO","DO","D","D","D","D","D",
+              "D","D","DO","D","D","D","DO","DOAL","D","D",
+              "D"
+            ]
+          } },
+        { name: "王花莉", months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","C","J","J","J","D","C","C","DO"
+            ],
+            11: [null,
+              "C","C","DO","C","C","C","C","C","C","DO",
+              "DO","C","C","C","C","C","C","DOAL","AL","PH",
+              "J1","J1","J1","J1","J1","J1","J1","DO","C","C",
+              "C"
+            ]
+          } },
+        { name: "温廷拔", months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","AL","C","C","C","J1","J1","DO","M"
+            ],
+            11: [null,
+              "M","M","M","M","M","M","DO","M","M","M",
+              "M","M","M","M","DO","DO","DO","C","C","C",
+              "C","DO","DO","C","C","C","C","J1","J1","AL",
+              "J1"
+            ]
+          } },
+        { name: "梁绍隆", months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","J1","J1","J1","J1","DO","AL","J1","J1"
+            ],
+            11: [null,
+              "J1","J1","J1","J1","J1","J1","M","DO","DO","C",
+              "C","C","C","J1","J1","J1","DO","DO","DO","M",
+              "M","M","M","M","M","M","M","M","M","DO",
+              "AL"
+            ]
+          } },
+        { name: "李莉莉", months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","DO","AL","AL","C","C","C","C","C"
+            ],
+            11: [null,
+              "DO","DO","C","C","C","C","C","C","C","C",
+              "C","DO","DO","C","C","G","J1","DO","C","C",
+              "G","G","DOAL","J1","J1","J1","AL","C","C","C",
+              "C"
+            ]
+          } },
+        { name: "刘锦杏", months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","J1","J1","J1","J1","J1","DO","AL","J1"
+            ],
+            11: [null,
+              "G","DO","DO","DO","DO","C1","C1","C1","C1","C1",
+              "C1","C1","C1","DO","C1","C1","C1","C1","C1","C1",
+              "C1","C1","C1","DO","AL","J1","J1","J1","J1","J1",
+              "G"
+            ]
+          } },
+        { name: "钟彩甄", months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","C","C","C","DO","AL","J1","J1","J1"
+            ],
+            11: [null,
+              "J1","DO","DO","J1","J1","J1","J1","J1","DO","DO",
+              "J1","J1","J1","G","DO","DO","J1","J1","J1","J1",
+              "J1","J1","G","C","DO","DO","AL","J1","J1","J1",
+              "J1"
+            ]
+          } },
+        { name: "刘依桐", months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","J1","J1","J1","J1","I","AL","ALG","C1"
+            ],
+            11: [null,
+              "DO","G","G","I","I","I","J1","DO","J1","J1",
+              "I","I","I","J1","J1","DO","G","G","I","I",
+              "DO","DO","AL","AL","C1","C1","C1","C1","C1","C1",
+              "DO"
+            ]
+          } }
+      ];
+      var ROSTER_WORK_ORDER = ["C", "J1", "M", "F", "J", "D", "G", "E", "I", "C1"];
+      var ROSTER_REST = ["DO", "AL", "PH", "DOAL", "CAL", "EAL", "ALSL", "ALG"];
+      // 算某天各班次都有谁：上班班次各一行（C、J1、M 在前），休息（DO/AL/PH 及各半格）合成一行；没数据的人不出现。
+      function rosterListFor(date){
+        if (date.getFullYear() !== 2026 || (date.getMonth() !== 10 && date.getMonth() !== 11)) return "";
+        var groups = {};
+        var rest = [];
+        PEOPLE.concat(ROSTER).forEach(function(p){
+          var sch = p.months[date.getMonth()];
+          if (!sch) return;
+          var code = sch[date.getDate()];
+          if (!code || code === "NA") return;
+          if (ROSTER_REST.indexOf(code) !== -1) rest.push(p.name);
+          else { (groups[code] = groups[code] || []).push(p.name); }
+        });
+        var lines = [];
+        ROSTER_WORK_ORDER.forEach(function(code){
+          if (groups[code]) lines.push(code + "班：" + groups[code].join("、"));
+        });
+        Object.keys(groups).forEach(function(code){
+          if (ROSTER_WORK_ORDER.indexOf(code) === -1) lines.push(code + "班：" + groups[code].join("、"));
+        });
+        if (rest.length) lines.push("休息：" + rest.join("、"));
+        return lines.join("<br>");
+      }
       var PERSON_KEY = "shiftCalcPerson";
       var currentPerson = -1; // 还没选人时为 -1：首次打开只显示选名字的名单，不默认显示任何人的班
       try {
@@ -506,6 +654,9 @@
         tAlarms.innerHTML = "";
         tNote.textContent = hasMonth ? (personHasAlarms() ? "下面可以手动点班次查看时间和闹钟。" : "下面可以手动点班次查看时间。") : "只有 12 月的班表，点上面 12 月可以看。";
       }
+      // 提示语换成当日班次名单（2026-11-29 佩琳要求）：有名单就显示名单，没名单才保留原来的提示语
+      var listToday = rosterListFor(now);
+      if (listToday) tNote.innerHTML = listToday;
       }
 
       // ===== Tomorrow card (below today) =====
@@ -545,6 +696,9 @@
         tmAlarms.innerHTML = "";
         tmNote.textContent = hasMonthTm ? (personHasAlarms() ? "下面可以手动点班次查看时间和闹钟。" : "下面可以手动点班次查看时间。") : "只有 12 月的班表，点上面 12 月可以看。";
       }
+      // 提示语换成当日班次名单（2026-11-29 佩琳要求）：有名单就显示名单，没名单才保留原来的提示语
+      var listTomorrow = rosterListFor(tomorrow);
+      if (listTomorrow) tmNote.innerHTML = listTomorrow;
       }
 
       // ===== Detail panel =====
