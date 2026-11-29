@@ -543,8 +543,10 @@
             ]
           } }
       ];
-      var ROSTER_WORK_ORDER = ["C", "J1", "M", "F", "J", "D", "G", "E", "I", "C1"];
-      var ROSTER_REST = ["DO", "AL", "PH", "DOAL", "CAL", "EAL", "ALSL", "ALG"];
+      // 班次按上班时间排（2026-11-29 佩琳发来的班表图例）：C 07:00、C1 07:30、D 08:00、E 09:00、F 10:00、G 11:00、I 13:00、J 14:00、J1 14:30、K 15:00、M 23:00、N 00:00（N 是夜班，放 M 后面）。
+      var ROSTER_WORK_ORDER = ["C", "C1", "D", "E", "F", "G", "I", "J", "J1", "K", "M", "N"];
+      // 休息代码（图例）：DO 例假、AL 年假、PH 公眾假期、CO 補假、OP 加班補假、WL 福利假、MR 婚假、ML 產假、NP 無薪、PL 侍產假、SL 病假，及各半日格（DOAL/CAL/EAL/ALSL/ALG）。
+      var ROSTER_REST = ["DO", "AL", "PH", "CO", "OP", "WL", "MR", "ML", "NP", "PL", "SL", "DOAL", "CAL", "EAL", "ALSL", "ALG"];
       // 算某天各班次都有谁：上班班次各一行（C、J1、M 在前），休息（DO/AL/PH 及各半格）合成一行；没数据的人不出现。
       function rosterListFor(date){
         if (date.getFullYear() !== 2026 || (date.getMonth() !== 10 && date.getMonth() !== 11)) return "";
