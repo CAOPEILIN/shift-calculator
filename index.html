@@ -24,7 +24,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <title>排班计算器</title>
+    <title>奶蛙上班记</title>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       * { box-sizing: border-box; }
@@ -88,6 +88,8 @@
       .badge.PH{background:var(--do-bg);color:var(--do-ink);}
       .badge.AL{background:var(--do-bg);color:var(--do-ink);}
       .badge.DOAL{background:var(--do-bg);color:var(--do-ink);}
+      .badge.F,.badge.J,.badge.D,.badge.G,.badge.E,.badge.I,.badge.C1{background:var(--surface2);color:var(--ink);}
+      .badge.CAL,.badge.EAL,.badge.ALSL{background:var(--do-bg);color:var(--do-ink);}
       .today-shift{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:14px 0 4px;font-variant-numeric:tabular-nums;}
       .today-shift small{font-size:22px;font-weight:700;color:var(--muted);}
       .today-times{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;}
@@ -164,6 +166,8 @@
       .day.PH{background:#b0e8bd;} .day.PH .s{color:var(--do-ink);}
       .day.AL{background:#b0e8bd;} .day.AL .s{color:var(--do-ink);}
       .day.DOAL{background:#b0e8bd;} .day.DOAL .s{color:var(--do-ink);}
+      .day.F,.day.J,.day.D,.day.G,.day.E,.day.I,.day.C1{background:#e9e7e0;} .day.F .s,.day.J .s,.day.D .s,.day.G .s,.day.E .s,.day.I .s,.day.C1 .s{color:var(--muted);}
+      .day.CAL,.day.EAL,.day.ALSL{background:#b0e8bd;} .day.CAL .s,.day.EAL .s,.day.ALSL .s{color:var(--do-ink);}
       @media (prefers-color-scheme: dark){
         .day.C{background:#5b4310;}
         .day.J1{background:#164e63;}
@@ -172,6 +176,8 @@
         .day.PH{background:#2c4a33;}
         .day.AL{background:#2c4a33;}
         .day.DOAL{background:#2c4a33;}
+        .day.F,.day.J,.day.D,.day.G,.day.E,.day.I,.day.C1{background:#2a2d2a;}
+        .day.CAL,.day.EAL,.day.ALSL{background:#2c4a33;}
       }
       .day.is-today{outline:2.5px solid var(--accent);outline-offset:-1px;}
       .day.selected{box-shadow:inset 0 0 0 2px var(--ink);}
@@ -314,19 +320,13 @@
             <span><i style="background:var(--m)"></i>M 夜班</span>
             <span><i style="background:var(--do)"></i>DO 休息</span>
             <span><i style="background:var(--do)"></i>PH / AL 休息</span>
+            <span><i style="background:#c9c4b8"></i>F/J/D/G/E/I/C1 其他班次</span>
           </div>
         </div>
         <div class="cal-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
         <div class="cal-grid" id="calGrid"></div>
       </div>
-      <div class="stats">
-        <div class="stat"><b id="statC">14</b><span>C 班 · 天</span></div>
-        <div class="stat"><b id="statJ1">7</b><span>J1 班 · 天</span></div>
-        <div class="stat"><b id="statM">3</b><span>M 班 · 天</span></div>
-        <div class="stat"><b id="statDO">6</b><span>DO 休息 · 天</span></div>
-        <div class="stat"><b id="statPH">0</b><span>PH 假期 · 天</span></div>
-        <div class="stat"><b id="statAL">0</b><span>AL 年假 · 天</span></div>
-      </div>
+      <div class="stats" id="statsGrid"></div>
 
       <!-- Picker -->
       <h2>点班次，看时间</h2>
@@ -347,7 +347,7 @@
         <div id="detailBody"></div>
       </section>
 
-      <footer>班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。11 月 + 12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。</footer>
+      <footer>班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。11 月 + 12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。<br>F、J、D、G、E、I、C1 的上班时间还没填进表里，暂不设闹钟。</footer>
     </main>
 
     <script>
@@ -363,19 +363,35 @@
         DO: { label: "DO 例假", short: "DO", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
         PH: { label: "PH 公众假期", short: "PH", start: null, end: null, nextDay: false, hours: "休息日 · 公众假期", alarms: [] },
         AL: { label: "AL 年假", short: "AL", start: null, end: null, nextDay: false, hours: "休息日 · 年假", alarms: [] },
-        DOAL: { label: "DO/AL 休息", short: "DO/AL", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] }
+        DOAL: { label: "DO/AL 休息", short: "DO/AL", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
+        F:  { label: "F 班", short: "F",  start: null, end: null, nextDay: false, hours: "时间未填", alarms: [] },
+        J:  { label: "J 班", short: "J",  start: null, end: null, nextDay: false, hours: "时间未填", alarms: [] },
+        D:  { label: "D 班", short: "D",  start: null, end: null, nextDay: false, hours: "时间未填", alarms: [] },
+        G:  { label: "G 班", short: "G",  start: null, end: null, nextDay: false, hours: "时间未填", alarms: [] },
+        E:  { label: "E 班", short: "E",  start: null, end: null, nextDay: false, hours: "时间未填", alarms: [] },
+        I:  { label: "I 班", short: "I",  start: null, end: null, nextDay: false, hours: "时间未填", alarms: [] },
+        C1: { label: "C1 班", short: "C1", start: null, end: null, nextDay: false, hours: "时间未填", alarms: [] },
+        CAL: { label: "C/AL 休息", short: "C/AL", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
+        EAL: { label: "E/AL 休息", short: "E/AL", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
+        ALSL: { label: "AL/SL 休息", short: "AL/SL", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] }
       };
-      function isRest(code){ return code==="DO" || code==="PH" || code==="AL" || code==="DOAL"; }
+      function isRest(code){ return code==="DO" || code==="PH" || code==="AL" || code==="DOAL" || code==="CAL" || code==="EAL" || code==="ALSL"; }
       function restShiftHtml(code){
         if (code==="PH") return '休息 <small>PH 公众假期</small>';
         if (code==="AL") return '休息 <small>AL 年假</small>';
         if (code==="DOAL") return '休息 <small>DO/AL</small>';
+        if (code==="CAL") return '休息 <small>C/AL</small>';
+        if (code==="EAL") return '休息 <small>E/AL</small>';
+        if (code==="ALSL") return '休息 <small>AL/SL</small>';
         return '休息 <small>DO 例假</small>';
       }
       function restNote(code, when){
         if (code==="PH") return when+"是公众假期，不用上班，好好休息。";
         if (code==="AL") return when+"是年假，不用上班，好好休息。";
         if (code==="DOAL") return when+"是 DO/AL，各半天休息，不用上班。";
+        if (code==="CAL") return when+"是 C/AL，各半天休息，不用上班。";
+        if (code==="EAL") return when+"是 E/AL，各半天休息，不用上班。";
+        if (code==="ALSL") return when+"是 AL/SL，各半天休息，不用上班。";
         return when+"休息，不用设闹钟。";
       }
       // ===== 人员名单：以后加同事，只往 PEOPLE 里加一条数据即可，版式不用动 =====
@@ -407,7 +423,171 @@
               "DO","C","C","C","C","C","C","C","DO","J1",
               "J1"
             ]
-          } }
+          } },
+        // 其余 18 人：只有 2026 年 12 月（2026-11-29 前廳部 12 月份更期出勤表逐格核对，名字繁体转简体）。
+        // 无闹钟、无班次时间：F/J/D/G/E/I/C1 的上班时间未填，详情只显示班次；C/AL、E/AL、AL/SL 按休息处理。
+        { name: "陈焕强",
+          months: {
+            11: [null,
+              "F","F","F","F","F","DO","F","F","F","F",
+              "F","F","DO","F","F","F","F","F","F","PH",
+              "F","F","F","F","F","F","DO","F","F","F",
+              "F"
+            ]
+          } },
+        { name: "梁雪峰",
+          months: {
+            11: [null,
+              "J","J","J","AL","AL","J","J","J","J","J",
+              "DO","DO","J","J","J","J","DO","J","J","J",
+              "J","DO","J","J","J","DO","J","J","J","J",
+              "DO"
+            ]
+          } },
+        { name: "胡旭",
+          months: {
+            11: [null,
+              "D","D","D","D","D","DO","DO","D","D","D",
+              "D","D","DO","DO","DO","D","D","D","D","D",
+              "D","D","DO","D","D","D","DO","DOAL","D","D",
+              "D"
+            ]
+          } },
+        { name: "王花莉",
+          months: {
+            11: [null,
+              "C","C","DO","C","C","C","C","C","C","DO",
+              "DO","C","C","C","C","C","C","DOAL","AL","PH",
+              "J1","J1","J1","J1","J1","J1","J1","DO","C","C",
+              "C"
+            ]
+          } },
+        { name: "温廷拔",
+          months: {
+            11: [null,
+              "M","M","M","M","M","M","DO","M","M","M",
+              "M","M","M","M","DO","DO","DO","C","C","C",
+              "C","DO","DO","C","C","C","C","J1","J1","AL",
+              "J1"
+            ]
+          } },
+        { name: "梁绍隆",
+          months: {
+            11: [null,
+              "J1","J1","J1","J1","J1","J1","M","DO","DO","C",
+              "C","C","C","J1","J1","J1","DO","DO","DO","M",
+              "M","M","M","M","M","M","M","M","M","DO",
+              "AL"
+            ]
+          } },
+        { name: "李莉莉",
+          months: {
+            11: [null,
+              "DO","DO","C","C","C","C","C","C","C","C",
+              "C","DO","DO","C","C","G","J1","DO","C","C",
+              "G","G","DOAL","J1","J1","J1","AL","C","C","C",
+              "C"
+            ]
+          } },
+        { name: "刘艳彩",
+          months: {
+            11: [null,
+              "G","DO","DO","DO","DO","C1","C1","C1","C1","C1",
+              "C1","C1","C1","DO","C1","C1","C1","C1","C1","C1",
+              "C1","C1","C1","DO","AL","J1","J1","J1","J1","J1",
+              "G"
+            ]
+          } },
+        { name: "钟彩影",
+          months: {
+            11: [null,
+              "J1","DO","DO","J1","J1","J1","J1","J1","DO","DO",
+              "J1","J1","J1","G","DO","DO","J1","J1","J1","J1",
+              "J1","J1","G","C","DO","DO","AL","J1","J1","J1",
+              "J1"
+            ]
+          } },
+        { name: "刘依林",
+          months: {
+            11: [null,
+              "DO","G","G","I","I","I","J1","DO","J1","J1",
+              "I","I","I","J1","J1","DO","G","G","I","I",
+              "DO","DO","AL","AL","C1","C1","C1","C1","C1","C1",
+              "DO"
+            ]
+          } },
+        { name: "朱晓婷",
+          months: {
+            11: [null,
+              "E","E","E","DO","DO","E","E","E","E","E",
+              "DO","DO","E","E","E","EAL","E","E","E","PH",
+              "DO","E","E","E","DO","DO","E","E","E","E",
+              "E"
+            ]
+          } },
+        { name: "殷健瑜",
+          months: {
+            11: [null,
+              "J1","G","G","DO","DO","J1","J1","G","G","G",
+              "G","DO","DO","J1","J1","G","G","G","G","PH",
+              "J1","J1","J1","J1","J1","J1","DOAL","J1","G","G",
+              "C"
+            ]
+          } },
+        { name: "钟健鸿",
+          months: {
+            11: [null,
+              "J1","J1","J1","J1","J1","DO","C","C","C","C",
+              "C","C","DO","C","C","C","DO","J1","J1","J1",
+              "J1","J1","DO","C","C","C","C","DO","DO","AL",
+              "AL"
+            ]
+          } },
+        { name: "陈文",
+          months: {
+            11: [null,
+              "DO","J1","J1","J1","J1","J1","DO","J1","J1","J1",
+              "J1","J1","J1","DO","DO","J1","J1","J1","J1","J1",
+              "DO","DO","J1","J1","J1","J1","J1","AL","J1","J1",
+              "J1"
+            ]
+          } },
+        { name: "邓鸿冰",
+          months: {
+            11: [null,
+              "C","C","C","C","CAL","DO","DO","DO","DO","DO",
+              "C","C","C","C","C","C","C","C","C","PH",
+              "C","C","C","AL","C","C","C","C","C","C",
+              "AL"
+            ]
+          } },
+        { name: "赖永健",
+          months: {
+            11: [null,
+              "DO","DO","DO","C","C","C","J1","J1","J1","J1",
+              "J1","J1","J1","J1","J1","J1","J1","DO","DO","C",
+              "C","C","C","C","DO","AL","J1","J1","J1","J1",
+              "J1"
+            ]
+          } },
+        { name: "区健伟",
+          months: {
+            11: [null,
+              "C","C","C","DO","G","C","C","C","C","C",
+              "DO","DO","C","G","G","DO","C","C","C","C",
+              "G","G","G","DO","DO","DO","AL","C","C","C",
+              "C"
+            ]
+          } },
+        { name: "方炳成",
+          months: {
+            11: [null,
+              "ALSL","D","D","D","D","DO","D","D","D","D",
+              "D","D","DO","D","D","D","D","D","DO","PH",
+              "D","D","D","D","D","D","DO","D","D","D",
+              "D"
+            ]
+          } },
       ];
       var PERSON_KEY = "shiftCalcPerson";
       var currentPerson = -1; // 还没选人时为 -1：首次打开只显示选名字的名单，不默认显示任何人的班
@@ -474,6 +654,11 @@
           tTimes.innerHTML = "今天不用上班";
           tAlarms.innerHTML = "";
           tNote.textContent = todayCode==="DO" ? "闹钟可以关掉，好好休息。" : restNote(todayCode, "今天");
+        } else if (!s.start){
+          tShift.innerHTML = s.label;
+          tTimes.innerHTML = "上班时间未填";
+          tAlarms.innerHTML = "";
+          tNote.textContent = "这个班次的上班时间还没填进表里，暂不设闹钟。";
         } else {
           tShift.innerHTML = s.label.replace(" ","&nbsp;") + " <small>"+(todayCode==="M"?"夜班":"")+"</small>";
           tTimes.innerHTML = "<span>上班</span> "+s.start+" &nbsp;→&nbsp; <span>下班</span> "+s.end+(s.nextDay?' <span>(次日)</span>':"");
@@ -513,6 +698,11 @@
           tmTimes.innerHTML = "明天不用上班";
           tmAlarms.innerHTML = "";
           tmNote.textContent = tomorrowCode==="DO" ? "明天休息，不用设闹钟。" : restNote(tomorrowCode, "明天");
+        } else if (!ts2.start){
+          tmShift.innerHTML = ts2.label;
+          tmTimes.innerHTML = "上班时间未填";
+          tmAlarms.innerHTML = "";
+          tmNote.textContent = "这个班次的上班时间还没填进表里，暂不设闹钟。";
         } else {
           tmShift.innerHTML = ts2.label.replace(" ","&nbsp;") + " <small>"+(tomorrowCode==="M"?"夜班":"")+"</small>";
           tmTimes.innerHTML = "<span>上班</span> "+ts2.start+" &nbsp;→&nbsp; <span>下班</span> "+ts2.end+(ts2.nextDay?' <span>(次日)</span>':"");
@@ -557,8 +747,12 @@
         detailTitle.innerHTML = s.label + "<em>"+dateText+"</em>";
         detailHours.textContent = s.hours;
         if (isRest(code)){
-          var restText = code==="PH" ? "这天是公众假期。" : code==="AL" ? "这天是年假。" : code==="DOAL" ? "这天是 DO/AL，各半天休息。" : "这天是 DO 例假。";
+          var restText = code==="PH" ? "这天是公众假期。" : code==="AL" ? "这天是年假。" : code==="DOAL" ? "这天是 DO/AL，各半天休息。" : code==="CAL" ? "这天是 C/AL，各半天休息。" : code==="EAL" ? "这天是 E/AL，各半天休息。" : code==="ALSL" ? "这天是 AL/SL，各半天休息。" : "这天是 DO 例假。";
           detailBody.innerHTML = '<div class="rest-box"><div class="big">🌙 休息日，不用设闹钟</div><p>'+restText+'把闹钟组关掉，睡到自然醒。<br>记得看一眼明天的班次，提前开好对应闹钟。</p></div>';
+          return;
+        }
+        if (!s.start){
+          detailBody.innerHTML = '<div class="rest-box"><div class="big">🕐 上班时间未填</div><p>这个班次的上班时间还没填进表里，暂不设闹钟。</p></div>';
           return;
         }
         detailBody.innerHTML =
@@ -593,12 +787,7 @@
           var avail = Object.keys(PEOPLE[currentPerson].months).map(function(k){ return (parseInt(k,10)+1)+" 月"; }).join("、");
           document.getElementById("calSub").textContent = "这个月还没有"+PEOPLE[currentPerson].name+"的排班表，只有"+avail+"的。";
           calGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px 0;margin:0;">这个月还没有排班表，点上面切到有排班的月份。</p>';
-          document.getElementById("statC").textContent = 0;
-          document.getElementById("statJ1").textContent = 0;
-          document.getElementById("statM").textContent = 0;
-          document.getElementById("statDO").textContent = 0;
-          document.getElementById("statPH").textContent = 0;
-          document.getElementById("statAL").textContent = 0;
+          document.getElementById("statsGrid").innerHTML = "";
           document.querySelectorAll(".month-btn").forEach(function(b){
             b.classList.toggle("active", parseInt(b.getAttribute("data-month"),10)===currentMonth);
           });
@@ -611,21 +800,22 @@
         var html = "";
         var firstDow = new Date(2026,currentMonth,1).getDay();
         for (var i=0;i<firstDow;i++) html += '<span class="day empty"></span>';
-        var counts = { C:0, J1:0, M:0, DO:0, PH:0, AL:0, DOAL:0 };
+        var counts = {};
+        var SPLIT_STAT = { DOAL:"DO", CAL:"AL", EAL:"AL", ALSL:"AL" };
         var days = MONTH_DAYS[currentMonth];
         for (var d=1; d<=days; d++){
           var code = schedule[d];
-          counts[code]++;
+          var bucket = SPLIT_STAT[code] || code;
+          counts[bucket] = (counts[bucket]||0)+1;
           var isToday = (now.getFullYear()===2026 && now.getMonth()===currentMonth && now.getDate()===d);
           html += '<button type="button" class="day '+code+(isToday?" is-today":"")+'" data-day="'+d+'" aria-label="'+monthNum+'月'+d+'日 '+SHIFTS[code].label+'"><span class="d">'+d+'</span><span class="s">'+SHIFTS[code].short+'</span></button>';
         }
         calGrid.innerHTML = html;
-        document.getElementById("statC").textContent = counts.C;
-        document.getElementById("statJ1").textContent = counts.J1;
-        document.getElementById("statM").textContent = counts.M;
-        document.getElementById("statDO").textContent = counts.DO + counts.DOAL;
-        document.getElementById("statPH").textContent = counts.PH;
-        document.getElementById("statAL").textContent = counts.AL;
+        var ORDER = ["C","J1","M","F","J","D","G","E","I","C1","DO","PH","AL"];
+        var LABEL = { C:"C 班", J1:"J1 班", M:"M 班", F:"F 班", J:"J 班", D:"D 班", G:"G 班", E:"E 班", I:"I 班", C1:"C1 班", DO:"DO 休息", PH:"PH 假期", AL:"AL 年假" };
+        document.getElementById("statsGrid").innerHTML = ORDER.filter(function(k){ return counts[k]; }).map(function(k){
+          return '<div class="stat"><b>'+counts[k]+'</b><span>'+LABEL[k]+' · 天</span></div>';
+        }).join("");
         document.querySelectorAll(".month-btn").forEach(function(b){
           b.classList.toggle("active", parseInt(b.getAttribute("data-month"),10)===currentMonth);
         });
