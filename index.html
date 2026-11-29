@@ -88,6 +88,7 @@
       .badge.PH{background:var(--do-bg);color:var(--do-ink);}
       .badge.AL{background:var(--do-bg);color:var(--do-ink);}
       .badge.DOAL{background:var(--do-bg);color:var(--do-ink);}
+      .badge.NA{background:var(--surface2);color:var(--muted);}
       .today-shift{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:14px 0 4px;font-variant-numeric:tabular-nums;}
       .today-shift small{font-size:22px;font-weight:700;color:var(--muted);}
       .today-times{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;}
@@ -164,6 +165,7 @@
       .day.PH{background:#b0e8bd;} .day.PH .s{color:var(--do-ink);}
       .day.AL{background:#b0e8bd;} .day.AL .s{color:var(--do-ink);}
       .day.DOAL{background:#b0e8bd;} .day.DOAL .s{color:var(--do-ink);}
+      .day.NA{background:var(--surface2);} .day.NA .s{color:var(--muted);}
       @media (prefers-color-scheme: dark){
         .day.C{background:#5b4310;}
         .day.J1{background:#164e63;}
@@ -172,6 +174,7 @@
         .day.PH{background:#2c4a33;}
         .day.AL{background:#2c4a33;}
         .day.DOAL{background:#2c4a33;}
+        .day.NA{background:#2a2d2a;}
       }
       .day.is-today{outline:2.5px solid var(--accent);outline-offset:-1px;}
       .day.selected{box-shadow:inset 0 0 0 2px var(--ink);}
@@ -363,19 +366,22 @@
         DO: { label: "DO 例假", short: "DO", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
         PH: { label: "PH 公众假期", short: "PH", start: null, end: null, nextDay: false, hours: "休息日 · 公众假期", alarms: [] },
         AL: { label: "AL 年假", short: "AL", start: null, end: null, nextDay: false, hours: "休息日 · 年假", alarms: [] },
-        DOAL: { label: "DO/AL 休息", short: "DO/AL", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] }
+        DOAL: { label: "DO/AL 休息", short: "DO/AL", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
+        NA: { label: "暂无数据", short: "—", start: null, end: null, nextDay: false, hours: "暂无数据", alarms: [] }
       };
-      function isRest(code){ return code==="DO" || code==="PH" || code==="AL" || code==="DOAL"; }
+      function isRest(code){ return code==="DO" || code==="PH" || code==="AL" || code==="DOAL" || code==="NA"; }
       function restShiftHtml(code){
         if (code==="PH") return '休息 <small>PH 公众假期</small>';
         if (code==="AL") return '休息 <small>AL 年假</small>';
         if (code==="DOAL") return '休息 <small>DO/AL</small>';
+        if (code==="NA") return '暂无数据';
         return '休息 <small>DO 例假</small>';
       }
       function restNote(code, when){
         if (code==="PH") return when+"是公众假期，不用上班，好好休息。";
         if (code==="AL") return when+"是年假，不用上班，好好休息。";
         if (code==="DOAL") return when+"是 DO/AL，各半天休息，不用上班。";
+        if (code==="NA") return when+"没有排班记录。";
         return when+"休息，不用设闹钟。";
       }
       // ===== 人员名单：以后加同事，只往 PEOPLE 里加一条数据即可，版式不用动 =====
@@ -396,11 +402,16 @@
               "M"
             ]
           } },
-        // 黄仕鑫：只有 2026 年 12 月（2026-11-29 照片逐格核对），11 月没有他的数据。
-        // 12 月：J1 18 天（2–5、8–13、15–20、30–31 日），C 7 天（22–28 日），DO 5 天（1、6、7、21、29 日），DO/AL 各半 1 天（14 日），共 31 天。
-        // 他的 C、J1 与佩琳同一套班次时间（C 07:00–16:00、J1 14:30–23:30），闹钟组也一样；若他的班次时间不同再改。
+        // 黄仕鑫：12 月（2026-11-29 照片逐格核对）：J1 18 天（2–5、8–13、15–20、30–31 日），C 7 天（22–28 日），DO 5 天（1、6、7、21、29 日），DO/AL 各半 1 天（14 日），共 31 天。
+        // 11 月只有 23–30 日（11 月照片逐格核对：23–25 AL、26–29 M、30 DO；29 日 M、30 日 DO 由佩琳 2026-11-29 亲口确认），1–22 日没有记录，标为 NA（暂无数据，不编班次）。
+        // 他的 C、J1、M 与佩琳同一套班次时间（C 07:00–16:00、J1 14:30–23:30、M 23:00–次日 08:00），闹钟组也一样；若他的班次时间不同再改。
         { name: "黄仕鑫",
           months: {
+            10: [null,
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","NA","NA","NA","NA","NA","NA","NA","NA",
+              "NA","NA","AL","AL","AL","M","M","M","M","DO"
+            ],
             11: [null,
               "DO","J1","J1","J1","J1","DO","DO","J1","J1","J1",
               "J1","J1","J1","DOAL","J1","J1","J1","J1","J1","J1",
@@ -467,11 +478,11 @@
 
       if (todayCode){
         var s = SHIFTS[todayCode];
-        tBadge.textContent = isRest(todayCode) ? "今天休息" : "今天上班";
+        tBadge.textContent = todayCode==="NA" ? "暂无数据" : isRest(todayCode) ? "今天休息" : "今天上班";
         tBadge.className = "badge "+todayCode;
         if (isRest(todayCode)){
           tShift.innerHTML = restShiftHtml(todayCode);
-          tTimes.innerHTML = "今天不用上班";
+          tTimes.innerHTML = todayCode==="NA" ? "今天没有排班记录" : "今天不用上班";
           tAlarms.innerHTML = "";
           tNote.textContent = todayCode==="DO" ? "闹钟可以关掉，好好休息。" : restNote(todayCode, "今天");
         } else {
@@ -506,11 +517,11 @@
       var tmNote = document.getElementById("tomorrowNote");
       if (tomorrowCode){
         var ts2 = SHIFTS[tomorrowCode];
-        tmBadge.textContent = isRest(tomorrowCode) ? "明天休息" : "明天上班";
+        tmBadge.textContent = tomorrowCode==="NA" ? "暂无数据" : isRest(tomorrowCode) ? "明天休息" : "明天上班";
         tmBadge.className = "badge "+tomorrowCode;
         if (isRest(tomorrowCode)){
           tmShift.innerHTML = restShiftHtml(tomorrowCode);
-          tmTimes.innerHTML = "明天不用上班";
+          tmTimes.innerHTML = tomorrowCode==="NA" ? "明天没有排班记录" : "明天不用上班";
           tmAlarms.innerHTML = "";
           tmNote.textContent = tomorrowCode==="DO" ? "明天休息，不用设闹钟。" : restNote(tomorrowCode, "明天");
         } else {
@@ -556,6 +567,10 @@
         var dateText = dayNum ? (m+1)+" 月 "+dayNum+" 日 · "+WEEK[new Date(y,m,dayNum).getDay()] : "任意一天";
         detailTitle.innerHTML = s.label + "<em>"+dateText+"</em>";
         detailHours.textContent = s.hours;
+        if (code==="NA"){
+          detailBody.innerHTML = '<div class="rest-box"><div class="big">暂无数据</div><p>这天没有排班记录。</p></div>';
+          return;
+        }
         if (isRest(code)){
           var restText = code==="PH" ? "这天是公众假期。" : code==="AL" ? "这天是年假。" : code==="DOAL" ? "这天是 DO/AL，各半天休息。" : "这天是 DO 例假。";
           detailBody.innerHTML = '<div class="rest-box"><div class="big">🌙 休息日，不用设闹钟</div><p>'+restText+'把闹钟组关掉，睡到自然醒。<br>记得看一眼明天的班次，提前开好对应闹钟。</p></div>';
@@ -615,7 +630,7 @@
         var days = MONTH_DAYS[currentMonth];
         for (var d=1; d<=days; d++){
           var code = schedule[d];
-          counts[code]++;
+          if (counts[code] !== undefined) counts[code]++;
           var isToday = (now.getFullYear()===2026 && now.getMonth()===currentMonth && now.getDate()===d);
           html += '<button type="button" class="day '+code+(isToday?" is-today":"")+'" data-day="'+d+'" aria-label="'+monthNum+'月'+d+'日 '+SHIFTS[code].label+'"><span class="d">'+d+'</span><span class="s">'+SHIFTS[code].short+'</span></button>';
         }
