@@ -705,8 +705,12 @@
         document.querySelectorAll(".shift-btn").forEach(function(b){
           var code = b.getAttribute("data-shift");
           var timeEl = b.querySelector(".time");
-          if (timeEl && BTN_TIME[code]){
+          if (!timeEl) return;
+          if (BTN_TIME[code]){
             timeEl.innerHTML = BTN_TIME[code] + (personHasAlarms() ? "<br>闹钟 " + SHIFTS[code].alarms[0].t + " 起" : "");
+          } else if (code === "DO"){
+            // DO 按钮原来写“不用设闹钟”，黄仕鑫的页面上也不要出现“闹钟”二字
+            timeEl.innerHTML = personHasAlarms() ? "例假休息<br>不用设闹钟" : "例假休息";
           }
         });
       }
