@@ -24,7 +24,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <title>11月排班</title>
+    <title>12月排班</title>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       * { box-sizing: border-box; }
@@ -275,7 +275,6 @@
 
       <!-- Month switch -->
       <div class="month-switch" role="group" aria-label="切换月份">
-        <button type="button" class="m-btn" data-month="11">11 月</button>
         <button type="button" class="m-btn" data-month="12">12 月</button>
       </div>
 
@@ -313,11 +312,11 @@
       <div class="week-strip" id="weekStrip"></div>
 
       <!-- Calendar -->
-      <h2 id="calTitle">2026 年 11 月整月排班</h2>
-      <p class="sub" id="calSub">按 11 月份考勤表排的。点任意一天，下方详情会跳到那天；带绿框的是今天。</p>
+      <h2 id="calTitle">2026 年 12 月整月排班</h2>
+      <p class="sub" id="calSub">按 12 月份考勤表排的。点任意一天，下方详情会跳到那天；带绿框的是今天。</p>
       <div class="cal">
         <div class="cal-head">
-          <b id="calMonthName">11 月</b>
+          <b id="calMonthName">12 月</b>
           <div class="legend">
             <span><i style="background:var(--a)"></i>A 早班</span>
             <span><i style="background:var(--b)"></i>B 中班</span>
@@ -348,7 +347,7 @@
         <button type="button" class="shift-btn" data-shift="B"><span class="name">B 班</span><span class="time">16:00 – 24:00<br>中班</span></button>
         <button type="button" class="shift-btn" data-shift="C"><span class="name">C 班</span><span class="time">24:00 – 次日 08:00<br>夜班</span></button>
         <button type="button" class="shift-btn" data-shift="D"><span class="name">D 班</span><span class="time">09:00 – 17:00<br><span id="dBtnNote">本月未排</span></span></button>
-        <button type="button" class="shift-btn" data-shift="H"><span class="name">H 班</span><span class="time">10:00 – 18:00<br><span id="hBtnNote">本月只有 28 日</span></span></button>
+        <button type="button" class="shift-btn" data-shift="H"><span class="name">H 班</span><span class="time">10:00 – 18:00<br><span id="hBtnNote">本月未排</span></span></button>
         <button type="button" class="shift-btn" data-shift="OFF"><span class="name">休</span><span class="time">休息日<br>不用上班</span></button>
       </div>
 
@@ -363,7 +362,7 @@
       </div>
       </div>
 
-      <footer>班次时间：A 08:00–16:00 · B 16:00–24:00 · C 24:00–次日 08:00 · D 09:00–17:00 · H 10:00–18:00<br>数据来自 2026 年 11 月、12 月份考勤表。</footer>
+      <footer>班次时间：A 08:00–16:00 · B 16:00–24:00 · C 24:00–次日 08:00 · D 09:00–17:00 · H 10:00–18:00<br>数据来自 2026 年 12 月份考勤表。</footer>
     </main>
 
     <script>
@@ -382,7 +381,7 @@
         OFF: { label: "休息", short: "休", start: null, end: null, nextDay: false, hours: "休息日", kind: "休息",
                note: "这天休息，不用上班。" }
       };
-      // ===== 每人每月排班（下标 = 日期，第 0 位留空；11 月只有李怡姗有数据）=====
+      // ===== 每人每月排班（下标 = 日期，第 0 位留空；只留 12 月）=====
       var PEOPLE_ORDER = ["蔡镇熙","黄茵茵","李怡姗","张佳琪","陈婷婷"];
       var PEOPLE = {
         "蔡镇熙": { 12: [null,
@@ -396,11 +395,6 @@
           "C","C","C","C","OFF","B","B","B","B","B","B"
         ]},
         "李怡姗": {
-          11: [null,
-            "B","B","OFF","B","B","B","B","B","B","B",
-            "B","A","A","A","OFF","OFF","C","C","C","C",
-            "C","C","C","C","C","OFF","B","H","A","A"
-          ],
           12: [null,
             "B","B","OFF","A","A","C","C","C","C","C",
             "C","C","C","C","OFF","B","B","B","B","B",
@@ -418,7 +412,7 @@
           "OFF","B","B","C","C","C","C","C","C","C","C"
         ]}
       };
-      var MONTH_META = { 11: { monthIndex: 10, days: 30 }, 12: { monthIndex: 11, days: 31 } };
+      var MONTH_META = { 12: { monthIndex: 11, days: 31 } };
       function monthDataOf(person, monthNum){
         var sched = PEOPLE[person] && PEOPLE[person][monthNum];
         if (!sched) return null;
@@ -446,10 +440,9 @@
       function defaultMonthFor(person){
         var realMonth = (now.getFullYear()===2026) ? now.getMonth()+1 : null;
         if (realMonth && personHasMonth(person, realMonth)) return realMonth;
-        if (personHasMonth(person, 12)) return 12;
-        return 11;
+        return 12;
       }
-      var viewMonth = currentPerson ? defaultMonthFor(currentPerson) : 11;
+      var viewMonth = currentPerson ? defaultMonthFor(currentPerson) : 12;
 
       function shiftOfDate(d){
         if (!currentPerson || d.getFullYear()!==2026) return null;
@@ -506,7 +499,7 @@
           badgeEl.textContent = "暂无排班";
           badgeEl.className = "badge OFF";
           shiftEl.innerHTML = "暂无排班";
-          timesEl.innerHTML = "这一天不在 11 月、12 月排班表范围内";
+          timesEl.innerHTML = "这一天不在 12 月排班表范围内";
           noteEl.textContent = "";
           return code;
         }
