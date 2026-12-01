@@ -189,6 +189,10 @@
       .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;}
       .stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;}
       .stat span{font-size:12px;color:var(--muted);font-weight:700;}
+      /* ---------- 当天名单卡片（点日历日期后显示） ---------- */
+      .day-roster{margin-top:12px;}
+      .day-roster .out-note{font-size:14px;}
+      .shift-btn{cursor:default;}
       footer{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.7;text-align:center;}
       /* ---------- Widget ---------- */
       #widget{display:none;}
@@ -306,7 +310,7 @@
         </div>
       </div>
       <h2 id="calTitle">2026 年 12 月整月排班</h2>
-      <p class="sub" id="calSub">按你 12 月的排班表排的。点任意一天，下方详情会跳到那天；带绿框的是今天。</p>
+      <p class="sub" id="calSub">按你 12 月的排班表排的。点任意一天，下方显示当天各班次都有谁；带绿框的是今天。</p>
       <div class="cal">
         <div class="cal-head">
           <b id="calMonthLabel">12 月</b>
@@ -330,24 +334,24 @@
         <div class="stat"><b id="statAL">1</b><span>AL 年假 · 天</span></div>
       </div>
 
-      <!-- Picker -->
-      <h2>点班次，看时间</h2>
-      <p class="sub" id="shiftSub">点下面的班次，下方立刻显示上班、下班和你要开的三个闹钟。点日历里的日期也一样。</p>
-      <div class="shift-grid" role="group" aria-label="选择班次">
-        <button type="button" class="shift-btn" data-shift="C"><span class="name">C 班</span><span class="time">07:00 – 16:00<br>闹钟 05:30 起</span></button>
-        <button type="button" class="shift-btn" data-shift="J1"><span class="name">J1 班</span><span class="time">14:30 – 23:30<br>闹钟 12:50 起</span></button>
-        <button type="button" class="shift-btn" data-shift="M"><span class="name">M 班</span><span class="time">23:00 – 次日 08:00<br>闹钟 21:20 起</span></button>
-        <button type="button" class="shift-btn" data-shift="DO"><span class="name">DO</span><span class="time">例假休息<br>不用设闹钟</span></button>
-      </div>
-
-      <!-- Detail -->
-      <section class="detail" aria-label="班次详情" aria-live="polite">
-        <div class="detail-head">
-          <div class="detail-title" id="detailTitle">—</div>
-          <span class="detail-hours" id="detailHours">—</span>
+      <!-- 当天名单：点日历里的日期，这里显示当天各班次都有谁 -->
+      <section class="today-card day-roster" id="dayRosterCard" aria-label="当天班次名单">
+        <div class="today-top">
+          <div class="today-date" id="rosterDate">—</div>
+          <span class="badge DO" id="rosterBadge">当天名单</span>
         </div>
-        <div id="detailBody"></div>
+        <p class="out-note" id="rosterList"></p>
       </section>
+
+      <!-- Picker -->
+      <h2>班次时间</h2>
+      <p class="sub" id="shiftSub">各班次的上班时间和第一组闹钟。想看某天都有谁上班，点上面整月排班里的日期。</p>
+      <div class="shift-grid" role="group" aria-label="选择班次">
+        <div class="shift-btn" data-shift="C"><span class="name">C 班</span><span class="time">07:00 – 16:00<br>闹钟 05:30 起</span></div>
+        <div class="shift-btn" data-shift="J1"><span class="name">J1 班</span><span class="time">14:30 – 23:30<br>闹钟 12:50 起</span></div>
+        <div class="shift-btn" data-shift="M"><span class="name">M 班</span><span class="time">23:00 – 次日 08:00<br>闹钟 21:20 起</span></div>
+        <div class="shift-btn" data-shift="DO"><span class="name">DO</span><span class="time">例假休息<br>不用设闹钟</span></div>
+      </div>
 
       <footer id="pageFooter">班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。</footer>
     </main>
@@ -597,7 +601,7 @@
         tShift.innerHTML = "暂无排班";
         tTimes.innerHTML = hasMonth ? "当前日期不在 2026 年 12 月排班表范围内" : "这个月还没有"+PEOPLE[currentPerson].name+"的排班表";
         tAlarms.innerHTML = "";
-        tNote.textContent = hasMonth ? (personHasAlarms() ? "下面可以手动点班次查看时间和闹钟。" : "下面可以手动点班次查看时间。") : "只有 12 月的班表，点上面 12 月可以看。";
+        tNote.textContent = hasMonth ? "下面可以看到各班次的时间。" : "只有 12 月的班表，点上面 12 月可以看。";
       }
       // 提示语换成当日班次名单（2026-11-29 佩琳要求）：有名单就显示名单，没名单才保留原来的提示语
       var listToday = rosterListFor(now);
@@ -639,65 +643,26 @@
         tmShift.innerHTML = "暂无排班";
         tmTimes.innerHTML = hasMonthTm ? "明天不在 2026 年 12 月排班表范围内" : "这个月还没有"+PEOPLE[currentPerson].name+"的排班表";
         tmAlarms.innerHTML = "";
-        tmNote.textContent = hasMonthTm ? (personHasAlarms() ? "下面可以手动点班次查看时间和闹钟。" : "下面可以手动点班次查看时间。") : "只有 12 月的班表，点上面 12 月可以看。";
+        tmNote.textContent = hasMonthTm ? "下面可以看到各班次的时间。" : "只有 12 月的班表，点上面 12 月可以看。";
       }
       // 提示语换成当日班次名单（2026-11-29 佩琳要求）：有名单就显示名单，没名单才保留原来的提示语
       var listTomorrow = rosterListFor(tomorrow);
       if (listTomorrow) tmNote.innerHTML = listTomorrow;
       }
 
-      // ===== Detail panel =====
-      var detailTitle = document.getElementById("detailTitle");
-      var detailHours = document.getElementById("detailHours");
-      var detailBody = document.getElementById("detailBody");
-      var selectedCode = todayCode || "C";
-      var selectedDay = (now.getFullYear()===2026 && now.getMonth()===11) ? now.getDate() : null;
-      var selectedYear = 2026;
-      var selectedMonth = currentMonth;
-
-      function renderDetail(code, dayNum, y, m){
-        selectedCode = code;
-        if (dayNum){ selectedYear = y; selectedMonth = m; }
-        var s = SHIFTS[code];
-        document.querySelectorAll(".shift-btn").forEach(function(b){
-          b.classList.toggle("active", b.getAttribute("data-shift")===code);
-        });
+      // ===== 当天名单卡片（点日历里的日期，这里显示当天各班次都有谁） =====
+      var rosterDateEl = document.getElementById("rosterDate");
+      var rosterListEl = document.getElementById("rosterList");
+      var rosterDay = null; // 当前名单显示的日期（Date）
+      function renderDayRoster(date){
+        rosterDay = date;
+        rosterDateEl.innerHTML = "<strong>"+fmtDate(date)+"</strong>";
+        var list = rosterListFor(date);
+        rosterListEl.innerHTML = list || "这天没有排班名单。";
         document.querySelectorAll(".day[data-day]").forEach(function(el){
-          el.classList.toggle("selected", dayNum && parseInt(el.getAttribute("data-day"),10)===dayNum);
+          el.classList.toggle("selected", parseInt(el.getAttribute("data-day"),10)===date.getDate());
         });
-        var dateText = dayNum ? (m+1)+" 月 "+dayNum+" 日 · "+WEEK[new Date(y,m,dayNum).getDay()] : "任意一天";
-        detailTitle.innerHTML = s.label + "<em>"+dateText+"</em>";
-        detailHours.textContent = s.hours;
-        if (code==="NA"){
-          detailBody.innerHTML = '<div class="rest-box"><div class="big">暂无数据</div><p>这天没有排班记录。</p></div>';
-          return;
-        }
-        if (isRest(code)){
-          var restText = code==="PH" ? "这天是公众假期。" : code==="AL" ? "这天是年假。" : code==="DOAL" ? "这天是 DO/AL，各半天休息。" : "这天是 DO 例假。";
-          detailBody.innerHTML = personHasAlarms()
-            ? '<div class="rest-box"><div class="big">🌙 休息日，不用设闹钟</div><p>'+restText+'把闹钟组关掉，睡到自然醒。<br>记得看一眼明天的班次，提前开好对应闹钟。</p></div>'
-            : '<div class="rest-box"><div class="big">🌙 休息日</div><p>'+restText+'好好休息。<br>记得看一眼明天的班次。</p></div>';
-          return;
-        }
-        detailBody.innerHTML =
-          '<div class="time-row">' +
-            '<div class="time-box"><span>上班</span><b>'+s.start+'</b></div>' +
-            '<div class="time-arrow">→</div>' +
-            '<div class="time-box"><span>下班'+(s.nextDay?' <span class="next-day">次日</span>':"")+'</span><b>'+s.end+'</b></div>' +
-          '</div>' +
-          (personHasAlarms() ? '<div class="alarm-title">⏰ 三个闹钟 · 记得开这一组</div>' +
-          '<div class="alarm-list">' +
-            s.alarms.map(function(a,i){
-              return '<div class="alarm-item"><span class="alarm-num">'+(i+1)+'</span><div><b>'+a.t+'</b> <span>'+a.label+'</span><small>'+a.hint+'</small></div></div>';
-            }).join("") +
-          '</div>' : '');
       }
-
-      document.querySelectorAll(".shift-btn").forEach(function(btn){
-        btn.addEventListener("click", function(){
-          renderDetail(btn.getAttribute("data-shift"), null);
-        });
-      });
 
       // ===== Calendar + stats =====
       var MONTH_DAYS = { 11: 31 };
@@ -720,12 +685,9 @@
           document.querySelectorAll(".month-btn").forEach(function(b){
             b.classList.toggle("active", parseInt(b.getAttribute("data-month"),10)===currentMonth);
           });
-          detailTitle.textContent = "暂无排班";
-          detailHours.textContent = "—";
-          detailBody.innerHTML = '<div class="rest-box"><div class="big">这个月还没有排班表</div><p>'+PEOPLE[currentPerson].name+'只有'+avail+'的班表，点上面切过去看。</p></div>';
           return;
         }
-        document.getElementById("calSub").textContent = "按"+PEOPLE[currentPerson].name+" "+monthNum+" 月的排班表排的。点任意一天，下方详情会跳到那天；带绿框的是今天。";
+        document.getElementById("calSub").textContent = "按"+PEOPLE[currentPerson].name+" "+monthNum+" 月的排班表排的。点任意一天，下方显示当天各班次都有谁；带绿框的是今天。";
         var html = "";
         var firstDow = new Date(2026,currentMonth,1).getDay();
         for (var i=0;i<firstDow;i++) html += '<span class="day empty"></span>';
@@ -750,9 +712,8 @@
         calGrid.querySelectorAll(".day[data-day]").forEach(function(el){
           el.addEventListener("click", function(){
             var dayNum = parseInt(el.getAttribute("data-day"),10);
-            selectedDay = dayNum;
-            renderDetail(scheduleFor(currentPerson, currentMonth)[dayNum], dayNum, 2026, currentMonth);
-            document.querySelector(".detail").scrollIntoView({behavior:"smooth", block:"nearest"});
+            renderDayRoster(new Date(2026, currentMonth, dayNum));
+            document.getElementById("dayRosterCard").scrollIntoView({behavior:"smooth", block:"nearest"});
           });
         });
       }
@@ -762,14 +723,13 @@
           if (currentMonth !== m){
             currentMonth = m;
             renderCalendar();
-            // 切月后详情默认显示该月今天（若今天在该月），否则显示该月 1 日
-            if (!scheduleFor(currentPerson, currentMonth)){
-              // renderCalendar 已把详情设为“暂无排班”，这里不用再动
-            } else if (now.getFullYear()===2026 && now.getMonth()===currentMonth){
-              renderDetail(todayCode || "C", now.getDate(), 2026, currentMonth);
-            } else {
-              var s1 = scheduleFor(currentPerson, currentMonth)[1];
-              renderDetail(s1, 1, 2026, currentMonth);
+            // 切月后名单默认显示该月今天（若今天在该月），否则显示该月 1 日
+            if (scheduleFor(currentPerson, currentMonth)){
+              if (now.getFullYear()===2026 && now.getMonth()===currentMonth){
+                renderDayRoster(now);
+              } else {
+                renderDayRoster(new Date(2026, currentMonth, 1));
+              }
             }
           }
         });
@@ -780,23 +740,21 @@
         renderToday();
         renderTomorrow();
         renderCalendar();
+        // 名单卡片默认显示今天（今天在 12 月内），否则显示 1 日
         if (scheduleFor(currentPerson, currentMonth)){
-          if (todayCode && now.getFullYear()===2026 && now.getMonth()===currentMonth){
-            selectedCode = todayCode;
-            selectedDay = now.getDate(); selectedYear = 2026; selectedMonth = now.getMonth();
+          if (now.getFullYear()===2026 && now.getMonth()===currentMonth){
+            renderDayRoster(now);
           } else {
-            selectedCode = scheduleFor(currentPerson, currentMonth)[1];
-            selectedDay = 1; selectedYear = 2026; selectedMonth = currentMonth;
+            renderDayRoster(new Date(2026, currentMonth, 1));
           }
-          renderDetail(selectedCode, selectedDay, selectedYear, selectedMonth);
         }
         document.querySelectorAll(".person-btn").forEach(function(b, i){
           b.classList.toggle("active", i===currentPerson);
         });
         // 闹钟提示只给需要的人：黄仕鑫不显示闹钟（2026-11-29 佩琳要求，以后也不加）
         document.getElementById("shiftSub").textContent = personHasAlarms()
-          ? "点下面的班次，下方立刻显示上班、下班和你要开的三个闹钟。点日历里的日期也一样。"
-          : "点下面的班次，下方立刻显示上班和下班时间。点日历里的日期也一样。";
+          ? "各班次的上班时间和第一组闹钟。想看某天都有谁上班，点上面整月排班里的日期。"
+          : "各班次的上班时间。想看某天都有谁上班，点上面整月排班里的日期。";
         document.getElementById("pageFooter").innerHTML = personHasAlarms()
           ? "班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。"
           : "班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日。";
