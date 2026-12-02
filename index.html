@@ -89,12 +89,11 @@
       .badge.AL{background:var(--do-bg);color:var(--do-ink);}
       .badge.DOAL{background:var(--do-bg);color:var(--do-ink);}
       .badge.NA{background:var(--surface2);color:var(--muted);}
-      .today-shift{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums;}
+      .today-shift{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:12px 0 0;font-variant-numeric:tabular-nums;}
       .today-shift small{font-size:20px;font-weight:700;color:var(--muted);}
       .today-times{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:6px;}
       .today-times span{color:var(--muted);font-weight:500;font-size:15px;}
-      .today-main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap;}
-      .today-alarms{display:flex;flex-direction:row;gap:6px;margin-top:0;flex-wrap:wrap;}
+      .today-alarms{display:flex;flex-direction:row;gap:6px;margin-top:6px;flex-wrap:wrap;}
       .alarm-chip{flex:none;min-width:0;background:none;border-radius:0;padding:1px 0;text-align:right;white-space:nowrap;opacity:.75;}
       .alarm-chip b{display:inline;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;}
       .alarm-chip span{font-size:10px;color:var(--muted);font-weight:500;}
@@ -103,7 +102,7 @@
       .out-note{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.5;}
       /* ---------- Tomorrow card (below today) — same size as today ---------- */
       .tomorrow-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:10px;overflow:hidden;position:relative;}
-      .tomorrow-shift{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums;}
+      .tomorrow-shift{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:12px 0 0;font-variant-numeric:tabular-nums;}
       .tomorrow-shift small{font-size:20px;font-weight:700;color:var(--muted);}
       /* ---------- Shift picker ---------- */
       h2{font-size:17px;margin:26px 0 4px;font-weight:800;}
@@ -286,10 +285,8 @@
           <div class="today-date" id="todayDate">—</div>
           <span class="badge" id="todayBadge">—</span>
         </div>
-        <div class="today-main">
-          <div class="today-shift" id="todayShift">—</div>
-          <div class="today-alarms" id="todayAlarms"></div>
-        </div>
+        <div class="today-shift" id="todayShift">—</div>
+        <div class="today-alarms" id="todayAlarms"></div>
         <div class="today-times" id="todayTimes">—</div>
         <p class="out-note" id="todayNote"></p>
       </section>
@@ -300,10 +297,8 @@
           <div class="today-date" id="tomorrowDate">—</div>
           <span class="badge" id="tomorrowBadge">—</span>
         </div>
-        <div class="today-main">
-          <div class="today-shift tomorrow-shift" id="tomorrowShift">—</div>
-          <div class="today-alarms" id="tomorrowAlarms"></div>
-        </div>
+        <div class="today-shift tomorrow-shift" id="tomorrowShift">—</div>
+        <div class="today-alarms" id="tomorrowAlarms"></div>
         <div class="today-times" id="tomorrowTimes">—</div>
         <p class="out-note" id="tomorrowNote"></p>
       </section>
@@ -351,12 +346,12 @@
 
       <!-- Picker -->
       <h2>班次时间</h2>
-      <p class="sub" id="shiftSub">各班次的上班时间和第一组闹钟。想看某天都有谁上班，点上面整月排班里的日期。</p>
+      <p class="sub" id="shiftSub">各班次的上班时间。想看某天都有谁上班，点上面整月排班里的日期。</p>
       <div class="shift-grid" role="group" aria-label="选择班次">
-        <div class="shift-btn" data-shift="C"><span class="name">C 班</span><span class="time">07:00 – 16:00<br>闹钟 05:30 起</span></div>
-        <div class="shift-btn" data-shift="J1"><span class="name">J1 班</span><span class="time">14:30 – 23:30<br>闹钟 12:50 起</span></div>
-        <div class="shift-btn" data-shift="M"><span class="name">M 班</span><span class="time">23:00 – 次日 08:00<br>闹钟 21:20 起</span></div>
-        <div class="shift-btn" data-shift="DO"><span class="name">DO</span><span class="time">例假休息<br>不用设闹钟</span></div>
+        <div class="shift-btn" data-shift="C"><span class="name">C 班</span><span class="time">07:00 – 16:00</span></div>
+        <div class="shift-btn" data-shift="J1"><span class="name">J1 班</span><span class="time">14:30 – 23:30</span></div>
+        <div class="shift-btn" data-shift="M"><span class="name">M 班</span><span class="time">23:00 – 次日 08:00</span></div>
+        <div class="shift-btn" data-shift="DO"><span class="name">DO</span><span class="time">例假休息</span></div>
       </div>
 
       <footer id="pageFooter">班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。</footer>
@@ -758,9 +753,8 @@
           b.classList.toggle("active", i===currentPerson);
         });
         // 闹钟提示只给需要的人：黄仕鑫不显示闹钟（2026-11-29 佩琳要求，以后也不加）
-        document.getElementById("shiftSub").textContent = personHasAlarms()
-          ? "各班次的上班时间和第一组闹钟。想看某天都有谁上班，点上面整月排班里的日期。"
-          : "各班次的上班时间。想看某天都有谁上班，点上面整月排班里的日期。";
+        // 下面班次时间那排卡片谁都不加闹钟提示（2026-12-02 佩琳要求）
+        document.getElementById("shiftSub").textContent = "各班次的上班时间。想看某天都有谁上班，点上面整月排班里的日期。";
         document.getElementById("pageFooter").innerHTML = personHasAlarms()
           ? "班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。"
           : "班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日。";
@@ -770,10 +764,9 @@
           var timeEl = b.querySelector(".time");
           if (!timeEl) return;
           if (BTN_TIME[code]){
-            timeEl.innerHTML = BTN_TIME[code] + (personHasAlarms() ? "<br>闹钟 " + SHIFTS[code].alarms[0].t + " 起" : "");
+            timeEl.innerHTML = BTN_TIME[code];
           } else if (code === "DO"){
-            // DO 按钮原来写“不用设闹钟”，黄仕鑫的页面上也不要出现“闹钟”二字
-            timeEl.innerHTML = personHasAlarms() ? "例假休息<br>不用设闹钟" : "例假休息";
+            timeEl.innerHTML = "例假休息";
           }
         });
       }
