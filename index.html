@@ -89,20 +89,21 @@
       .badge.AL{background:var(--do-bg);color:var(--do-ink);}
       .badge.DOAL{background:var(--do-bg);color:var(--do-ink);}
       .badge.NA{background:var(--surface2);color:var(--muted);}
-      .today-shift{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px;font-variant-numeric:tabular-nums;}
+      .today-shift{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums;}
       .today-shift small{font-size:20px;font-weight:700;color:var(--muted);}
-      .today-times{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;}
+      .today-times{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:6px;}
       .today-times span{color:var(--muted);font-weight:500;font-size:15px;}
-      .today-alarms{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
-      .alarm-chip{flex:1;min-width:96px;background:var(--surface2);border-radius:12px;padding:8px 10px;text-align:center;}
-      .alarm-chip b{display:block;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.2;}
-      .alarm-chip span{font-size:12px;color:var(--muted);font-weight:600;}
+      .today-main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap;}
+      .today-alarms{display:flex;flex-direction:row;gap:6px;margin-top:0;flex-wrap:wrap;}
+      .alarm-chip{flex:none;min-width:0;background:none;border-radius:0;padding:1px 0;text-align:right;white-space:nowrap;opacity:.75;}
+      .alarm-chip b{display:inline;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;}
+      .alarm-chip span{font-size:10px;color:var(--muted);font-weight:500;}
       .tomorrow{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
       .tomorrow b{color:var(--ink);}
       .out-note{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.5;}
       /* ---------- Tomorrow card (below today) — same size as today ---------- */
       .tomorrow-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:10px;overflow:hidden;position:relative;}
-      .tomorrow-shift{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px;font-variant-numeric:tabular-nums;}
+      .tomorrow-shift{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums;}
       .tomorrow-shift small{font-size:20px;font-weight:700;color:var(--muted);}
       /* ---------- Shift picker ---------- */
       h2{font-size:17px;margin:26px 0 4px;font-weight:800;}
@@ -285,9 +286,11 @@
           <div class="today-date" id="todayDate">—</div>
           <span class="badge" id="todayBadge">—</span>
         </div>
-        <div class="today-shift" id="todayShift">—</div>
+        <div class="today-main">
+          <div class="today-shift" id="todayShift">—</div>
+          <div class="today-alarms" id="todayAlarms"></div>
+        </div>
         <div class="today-times" id="todayTimes">—</div>
-        <div class="today-alarms" id="todayAlarms"></div>
         <p class="out-note" id="todayNote"></p>
       </section>
 
@@ -297,9 +300,11 @@
           <div class="today-date" id="tomorrowDate">—</div>
           <span class="badge" id="tomorrowBadge">—</span>
         </div>
-        <div class="today-shift tomorrow-shift" id="tomorrowShift">—</div>
+        <div class="today-main">
+          <div class="today-shift tomorrow-shift" id="tomorrowShift">—</div>
+          <div class="today-alarms" id="tomorrowAlarms"></div>
+        </div>
         <div class="today-times" id="tomorrowTimes">—</div>
-        <div class="today-alarms" id="tomorrowAlarms"></div>
         <p class="out-note" id="tomorrowNote"></p>
       </section>
 
@@ -589,7 +594,7 @@
           tShift.innerHTML = s.label.replace(" ","&nbsp;") + " <small>"+(todayCode==="M"?"夜班":"")+"</small>";
           tTimes.innerHTML = "<span>上班</span> "+s.start+" &nbsp;→&nbsp; <span>下班</span> "+s.end+(s.nextDay?' <span>(次日)</span>':"");
           tAlarms.innerHTML = personHasAlarms() ? s.alarms.map(function(a){
-            return '<div class="alarm-chip"><span>⏰ '+a.label+'</span><b>'+a.t+'</b></div>';
+            return '<div class="alarm-chip"><span>'+a.label+'</span> <b>'+a.t+'</b></div>';
           }).join("") : "";
           tNote.textContent = todayCode==="M" ? (personHasAlarms() ? "今晚 23:00 上班，明早 08:00 下班。出门闹钟 21:55，记得提前开好 M 班闹钟组。" : "今晚 23:00 上班，明早 08:00 下班。") :
             todayCode==="C" ? (personHasAlarms() ? "明早 07:00 上班。出门闹钟 05:55，今晚早点睡，记得开 C 班闹钟组。" : "明早 07:00 上班。今晚早点睡。") :
@@ -631,7 +636,7 @@
           tmShift.innerHTML = ts2.label.replace(" ","&nbsp;") + " <small>"+(tomorrowCode==="M"?"夜班":"")+"</small>";
           tmTimes.innerHTML = "<span>上班</span> "+ts2.start+" &nbsp;→&nbsp; <span>下班</span> "+ts2.end+(ts2.nextDay?' <span>(次日)</span>':"");
           tmAlarms.innerHTML = personHasAlarms() ? ts2.alarms.map(function(a){
-            return '<div class="alarm-chip"><span>⏰ '+a.label+'</span><b>'+a.t+'</b></div>';
+            return '<div class="alarm-chip"><span>'+a.label+'</span> <b>'+a.t+'</b></div>';
           }).join("") : "";
           tmNote.textContent = tomorrowCode==="M" ? (personHasAlarms() ? "明晚 23:00 上班，后天 08:00 下班。今晚记得提前开好 M 班闹钟组（21:20 起）。" : "明晚 23:00 上班，后天 08:00 下班。") :
             tomorrowCode==="C" ? (personHasAlarms() ? "明天 07:00 上班。今晚记得开好 C 班闹钟组（05:30 起），早点睡。" : "明天 07:00 上班，早点睡。") :
