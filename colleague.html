@@ -84,6 +84,10 @@
       .gate-list{display:flex;flex-direction:column;gap:10px;}
       .gate-btn{border:1.5px solid var(--line);background:var(--surface2);border-radius:14px;padding:16px;font-size:18px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;min-height:3.5rem;text-align:center;}
       .gate-btn:active{border-color:var(--accent);}
+      /* 李怡姗的名字按钮：粉色底、比其他人大（2026-12-05 佩琳要求） */
+      .p-btn[data-person="李怡姗"]{background:#ffd6e7;color:#8a2a4d;font-size:18px;padding:14px 4px;min-height:3.25rem;border-color:#f4a9c6;}
+      .p-btn[data-person="李怡姗"].active{border-color:#e87aa8;color:#8a2a4d;background:#ffc2da;}
+      .gate-btn[data-person="李怡姗"]{background:#ffd6e7;color:#8a2a4d;font-size:21px;padding:20px 16px;border-color:#f4a9c6;}
 
       /* ---------- No data for this person/month ---------- */
       #noData{display:none;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 20px;text-align:center;}
