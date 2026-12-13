@@ -370,14 +370,16 @@
         DO: { label: "DO 例假", short: "DO", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
         PH: { label: "PH 公众假期", short: "PH", start: null, end: null, nextDay: false, hours: "休息日 · 公众假期", alarms: [] },
         AL: { label: "AL 年假", short: "AL", start: null, end: null, nextDay: false, hours: "休息日 · 年假", alarms: [] },
+        ALNP: { label: "AL/NP 休息", short: "AL/NP", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
         DOAL: { label: "DO/AL 休息", short: "DO/AL", start: null, end: null, nextDay: false, hours: "休息日", alarms: [] },
         NA: { label: "暂无数据", short: "—", start: null, end: null, nextDay: false, hours: "暂无数据", alarms: [] }
       };
-      function isRest(code){ return code==="DO" || code==="PH" || code==="AL" || code==="DOAL" || code==="NA"; }
+      function isRest(code){ return code==="DO" || code==="PH" || code==="AL" || code==="DOAL" || code==="ALNP" || code==="NA"; }
       function restShiftHtml(code){
         if (code==="PH") return '休息 <small>PH 公众假期</small>';
         if (code==="AL") return '休息 <small>AL 年假</small>';
         if (code==="DOAL") return '休息 <small>DO/AL</small>';
+        if (code==="ALNP") return '休息 <small>AL/NP</small>';
         if (code==="NA") return '暂无数据';
         return '休息 <small>DO 例假</small>';
       }
@@ -385,6 +387,7 @@
         if (code==="PH") return when+"是公众假期，不用上班，好好休息。";
         if (code==="AL") return when+"是年假，不用上班，好好休息。";
         if (code==="DOAL") return when+"是 DO/AL，各半天休息，不用上班。";
+        if (code==="ALNP") return when+"是 AL/NP，年假和无薪假各半天，不用上班。";
         if (code==="NA") return when+"没有排班记录。";
         return when+"休息，不用设闹钟。";
       }
@@ -401,13 +404,13 @@
               "M"
             ]
           } },
-        // 黄仕鑫：12 月（2026-11-29 照片逐格核对）：J1 18 天（2–5、8–13、15–20、30–31 日），C 7 天（22–28 日），DO 5 天（1、6、7、21、29 日），DO/AL 各半 1 天（14 日），共 31 天。
+        // 黄仕鑫：12 月（2026-11-29 照片逐格核对）：J1 18 天（2–5、8–13、15–20、30–31 日），C 7 天（22–28 日），DO 6 天（1、6、7、14、21、29 日），AL/NP 各半 1 天（13 日，2026-12-13 更新表），共 31 天。
         // 他的 C、J1、M 与佩琳同一套班次时间（C 07:00–16:00、J1 14:30–23:30、M 23:00–次日 08:00）；闹钟提示不给他显示（2026-11-29 佩琳要求，以后也不加），班次时间照常显示。若他的班次时间不同再改。
         { name: "黄仕鑫", alarms: false, // 2026-11-29 佩琳要求：不给他加闹钟提示，以后也不加
           months: {
             11: [null,
               "DO","J1","J1","J1","J1","DO","DO","J1","J1","J1",
-              "J1","J1","J1","DOAL","J1","J1","J1","J1","J1","J1",
+              "J1","J1","ALNP","DO","J1","J1","J1","J1","J1","J1",
               "DO","C","C","C","C","C","C","C","DO","J1",
               "J1"
             ]
@@ -429,8 +432,8 @@
         { name: "胡艳", months: {
             11: [null,
               "D","D","D","D","D","DO","DO","D","D","D",
-              "D","D","DO","DO","DO","D","D","D","D","D",
-              "D","D","DO","D","D","D","DO","DOAL","D","D",
+              "D","D","DO","DO","D","D","D","D","DO","D",
+              "D","D","DO","DAL","D","D","DO","DO","D","D",
               "D"
             ]
           } },
@@ -453,7 +456,7 @@
         { name: "梁绍隆", months: {
             11: [null,
               "J1","J1","J1","J1","J1","J1","M","DO","DO","C",
-              "C","C","C","J1","J1","J1","DO","DO","DO","M",
+              "C","C","C","J1","J1","GNP","DO","DO","DO","M",
               "M","M","M","M","M","M","M","M","M","DO",
               "AL"
             ]
@@ -461,7 +464,7 @@
         { name: "李莉莉", months: {
             11: [null,
               "DO","DO","C","C","C","C","C","C","C","C",
-              "C","DO","DO","C","C","G","J1","DO","C","C",
+              "C","DO","DO","C","C","J1","J1","DO","C","C",
               "G","G","DOAL","J1","J1","J1","AL","C","C","C",
               "C"
             ]
@@ -494,7 +497,7 @@
       // 班次按上班时间排（2026-11-29 佩琳发来的班表图例）：C 07:00、C1 07:30、D 08:00、E 09:00、F 10:00、G 11:00、I 13:00、J 14:00、J1 14:30、K 15:00、M 23:00、N 00:00（N 是夜班，放 M 后面）。
       var ROSTER_WORK_ORDER = ["C", "C1", "D", "E", "F", "G", "I", "J", "J1", "K", "M", "N"];
       // 休息代码（图例）：DO 例假、AL 年假、PH 公眾假期、CO 補假、OP 加班補假、WL 福利假、MR 婚假、ML 產假、NP 無薪、PL 侍產假、SL 病假，及各半日格（DOAL/CAL/EAL/ALSL/ALG）。
-      var ROSTER_REST = ["DO", "AL", "PH", "CO", "OP", "WL", "MR", "ML", "NP", "PL", "SL", "DOAL", "CAL", "EAL", "ALSL", "ALG"];
+      var ROSTER_REST = ["DO", "AL", "PH", "CO", "OP", "WL", "MR", "ML", "NP", "PL", "SL", "DOAL", "CAL", "EAL", "ALSL", "ALG", "ALNP"];
       // 算某天各班次都有谁：上班班次各一行（C、J1、M 在前），休息（DO/AL/PH 及各半格）合成一行；没数据的人不出现。
       function rosterListFor(date){
         if (date.getFullYear() !== 2026 || date.getMonth() !== 11) return "";
@@ -505,6 +508,8 @@
           if (!sch) return;
           var code = sch[date.getDate()];
           if (!code || code === "NA") return;
+          if (code === "DAL") code = "D"; // D/AL 各半：上半天 D 班
+          if (code === "GNP") code = "G"; // G/NP 各半：上半天 G 班，下半天无薪假
           if (ROSTER_REST.indexOf(code) !== -1) rest.push(p.name);
           else { (groups[code] = groups[code] || []).push(p.name); }
         });
