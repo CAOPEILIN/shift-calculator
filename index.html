@@ -692,7 +692,7 @@
         var html = "";
         var firstDow = new Date(2026,currentMonth,1).getDay();
         for (var i=0;i<firstDow;i++) html += '<span class="day empty"></span>';
-        var counts = { C:0, J1:0, M:0, DO:0, PH:0, AL:0, DOAL:0 };
+        var counts = { C:0, J1:0, M:0, DO:0, PH:0, AL:0, DOAL:0, ALNP:0 };
         var days = MONTH_DAYS[currentMonth];
         for (var d=1; d<=days; d++){
           var code = schedule[d];
@@ -701,12 +701,14 @@
           html += '<button type="button" class="day '+code+(isToday?" is-today":"")+'" data-day="'+d+'" aria-label="'+monthNum+'月'+d+'日 '+SHIFTS[code].label+'"><span class="d">'+d+'</span><span class="s">'+SHIFTS[code].short+'</span></button>';
         }
         calGrid.innerHTML = html;
-        document.getElementById("statC").textContent = counts.C;
-        document.getElementById("statJ1").textContent = counts.J1;
-        document.getElementById("statM").textContent = counts.M;
-        document.getElementById("statDO").textContent = counts.DO + counts.DOAL;
-        document.getElementById("statPH").textContent = counts.PH;
-        document.getElementById("statAL").textContent = counts.AL;
+        // 半天假按 0.5 天计入对应假别（2026-12-16 佩琳确认）：AL/NP 的 AL 计 0.5，DO/AL 两边各计 0.5
+        var fmtCount = function(n){ return Number.isInteger(n) ? n : n.toFixed(1); };
+        document.getElementById("statC").textContent = fmtCount(counts.C);
+        document.getElementById("statJ1").textContent = fmtCount(counts.J1);
+        document.getElementById("statM").textContent = fmtCount(counts.M);
+        document.getElementById("statDO").textContent = fmtCount(counts.DO + counts.DOAL * 0.5);
+        document.getElementById("statPH").textContent = fmtCount(counts.PH);
+        document.getElementById("statAL").textContent = fmtCount(counts.AL + (counts.DOAL + counts.ALNP) * 0.5);
         document.querySelectorAll(".month-btn").forEach(function(b){
           b.classList.toggle("active", parseInt(b.getAttribute("data-month"),10)===currentMonth);
         });
