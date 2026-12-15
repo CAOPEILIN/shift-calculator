@@ -110,17 +110,12 @@
       .shift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
       @media(max-width:520px){.shift-grid{grid-template-columns:repeat(2,1fr);}}
       .shift-btn{border:2px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:14px 10px 12px;cursor:pointer;text-align:left;color:var(--ink);min-height:88px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:border-color .15s, transform .1s;}
-      .shift-btn:active{transform:scale(.98);}
       .shift-btn .name{font-size:24px;font-weight:800;line-height:1;}
       .shift-btn .time{font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.4;}
       .shift-btn[data-shift="C"] .name{color:var(--c);}
       .shift-btn[data-shift="J1"] .name{color:var(--j);}
       .shift-btn[data-shift="M"] .name{color:var(--m);}
       .shift-btn[data-shift="DO"] .name{color:var(--do);}
-      .shift-btn.active[data-shift="C"]{border-color:var(--c);background:var(--c-bg);}
-      .shift-btn.active[data-shift="J1"]{border-color:var(--j);background:var(--j-bg);}
-      .shift-btn.active[data-shift="M"]{border-color:var(--m);background:var(--m-bg);}
-      .shift-btn.active[data-shift="DO"]{border-color:var(--do);background:var(--do-bg);}
       /* ---------- Detail ---------- */
       .detail{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:14px;}
       .detail-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
@@ -347,7 +342,7 @@
       <!-- Picker -->
       <h2>班次时间</h2>
       <p class="sub" id="shiftSub">各班次的上班时间。想看某天都有谁上班，点上面整月排班里的日期。</p>
-      <div class="shift-grid" role="group" aria-label="选择班次">
+      <div class="shift-grid" role="group" aria-label="班次时间">
         <div class="shift-btn" data-shift="C"><span class="name">C 班</span><span class="time">07:00 – 16:00</span></div>
         <div class="shift-btn" data-shift="J1"><span class="name">J1 班</span><span class="time">14:30 – 23:30</span></div>
         <div class="shift-btn" data-shift="M"><span class="name">M 班</span><span class="time">23:00 – 次日 08:00</span></div>
@@ -404,7 +399,7 @@
               "M"
             ]
           } },
-        // 黄仕鑫：12 月（2026-11-29 照片逐格核对）：J1 18 天（2–5、8–13、15–20、30–31 日），C 7 天（22–28 日），DO 6 天（1、6、7、14、21、29 日），AL/NP 各半 1 天（13 日，2026-12-13 更新表），共 31 天。
+        // 黄仕鑫：12 月（2026-11-29 照片逐格核对）：J1 17 天（2–5、8–12、15–20、30–31 日），C 7 天（22–28 日），DO 6 天（1、6、7、14、21、29 日），AL/NP 各半 1 天（13 日，2026-12-13 更新表），共 31 天。
         // 他的 C、J1、M 与佩琳同一套班次时间（C 07:00–16:00、J1 14:30–23:30、M 23:00–次日 08:00）；闹钟提示不给他显示（2026-11-29 佩琳要求，以后也不加），班次时间照常显示。若他的班次时间不同再改。
         { name: "黄仕鑫", alarms: false, // 2026-11-29 佩琳要求：不给他加闹钟提示，以后也不加
           months: {
@@ -418,8 +413,6 @@
       ];
       // ===== 当日班次名单（数据-only）：只含佩琳 2026-11-29 亲口确认的 11 个名字里的另外 9 人 =====
       // 他们不进 PEOPLE，不出现在选人名单里，没有个人页面、没有闹钟；数据只用来算“今天/明天谁上什么班”。
-      // 12 月：2026-11-29 12 月出勤表逐格核对；钟彩甄下一行那人 12 月已离职，林卓雅 12 月也离职，两人都不在名单里。
-      // 那 3 个名字没定的人（钟健鸿/练健伦、邓鸿冰/邓涵冰、区健伟/区健恒）和其他 6 人（陈焕强、朱晓婷、殷健瑜、陈文、赖永健、方炳成）不在名单里，佩琳说只加她提过的 11 个名字。
       var ROSTER = [
         { name: "梁云峰", months: {
             11: [null,
@@ -553,10 +546,12 @@
         if (!sched) return null;
         return sched[d.getDate()] || null;
       }
-      // 小组件固定显示第一个人（佩琳）的班次
-      function shiftOfDateFirst(d){
+      // 小组件按本机选中的人显示；还没选过人时才默认第一个人
+      function widgetPersonIdx(){ return currentPerson >= 0 ? currentPerson : 0; }
+      function widgetHasAlarms(){ return PEOPLE[widgetPersonIdx()].alarms !== false; }
+      function shiftOfDateWidget(d){
         if (d.getFullYear()!==2026) return null;
-        var sched = scheduleFor(0, d.getMonth());
+        var sched = scheduleFor(widgetPersonIdx(), d.getMonth());
         if (!sched) return null;
         return sched[d.getDate()] || null;
       }
@@ -570,7 +565,7 @@
       var tomorrowCode = null;
 
       // ===== Today card =====
-      // 闹钟提示：默认显示；某人 alarms 设为 false 时，今日/明日卡片、详情面板、按钮小字、页脚都不提闹钟，只显示班次时间。
+      // 闹钟提示：默认显示；某人 alarms 设为 false 时，今日/明日卡片、小组件和页脚都不提闹钟，只显示班次时间。
       function personHasAlarms(){ return PEOPLE[currentPerson].alarms !== false; }
       function renderToday(){
       todayCode = shiftOfDate(now);
@@ -815,15 +810,16 @@
       var wSize = document.documentElement.getAttribute("data-hatch-size") || "";
       var wCompact = (wSize==="small" || wSize==="watch" || wSize==="watch_round");
       document.getElementById("wDate").textContent = "今天 · "+(now.getMonth()+1)+"月"+now.getDate()+"日 "+WEEK[now.getDay()];
-      todayCode = shiftOfDateFirst(now);
-      tomorrowCode = shiftOfDateFirst(tomorrow);
+      todayCode = shiftOfDateWidget(now);
+      tomorrowCode = shiftOfDateWidget(tomorrow);
       if (todayCode){
         var ws = SHIFTS[todayCode];
-        document.getElementById("wShift").textContent = isRest(todayCode) ? "休息 "+todayCode : ws.label;
+        document.getElementById("wShift").textContent = isRest(todayCode) ? "休息 "+ws.short : ws.label;
         document.getElementById("wTimes").textContent = isRest(todayCode) ? "今天不用上班" :
           wCompact ? ws.start+" → "+ws.end+(ws.nextDay?" 次日":"") :
                      ws.start+" 上班 → "+ws.end+(ws.nextDay?" (次日)":"")+" 下班";
-        document.getElementById("wAlarms").textContent = isRest(todayCode) ? "不用设闹钟" : "闹钟 "+ws.alarms.map(function(a){return a.t+" "+a.label;}).join(" · ");
+        document.getElementById("wAlarms").textContent = !widgetHasAlarms() ? "" :
+          isRest(todayCode) ? "不用设闹钟" : "闹钟 "+ws.alarms.map(function(a){return a.t+" "+a.label;}).join(" · ");
       } else {
         document.getElementById("wShift").textContent = "暂无排班";
         document.getElementById("wTimes").textContent = "不在 12 月排班内";
@@ -833,8 +829,9 @@
       var wTmA = document.getElementById("wTmAlarms");
       if (tomorrowCode){
         var wts = SHIFTS[tomorrowCode];
-        wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> "+(isRest(tomorrowCode) ? (wCompact ? "休息 "+tomorrowCode : "休息 "+tomorrowCode+" · 不用上班") : wCompact ? wts.short+" 班 "+wts.start : wts.label+" · "+wts.start+" 上班");
-        wTmA.textContent = isRest(tomorrowCode) ? "明天休息，不用设闹钟" : "明天闹钟 "+wts.alarms.map(function(a){return a.t;}).join(" · ");
+        wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> "+(isRest(tomorrowCode) ? (wCompact ? "休息 "+wts.short : "休息 "+wts.short+" · 不用上班") : wCompact ? wts.short+" 班 "+wts.start : wts.label+" · "+wts.start+" 上班");
+        wTmA.textContent = !widgetHasAlarms() ? (isRest(tomorrowCode) ? "明天休息" : "") :
+          isRest(tomorrowCode) ? "明天休息，不用设闹钟" : "明天闹钟 "+wts.alarms.map(function(a){return a.t;}).join(" · ");
       } else {
         wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> 暂无排班";
         wTmA.textContent = "";
@@ -844,7 +841,7 @@
       var weekHtml = "";
       for (var wi=0; wi<7; wi++){
         var wd = new Date(now.getFullYear(), now.getMonth(), now.getDate()+wi);
-        var wc = shiftOfDateFirst(wd);
+        var wc = shiftOfDateWidget(wd);
         weekHtml += '<div class="w-day '+(wc||"")+(wi===0?" is-today":"")+'">' +
           '<span class="wd">'+(wi===0?"今天":"周"+WD1[wd.getDay()])+'</span>' +
           '<span class="wn">'+wd.getDate()+'</span>' +
