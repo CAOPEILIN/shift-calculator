@@ -302,7 +302,8 @@
       <div class="month-bar">
         <span class="month-label">月份</span>
         <div class="month-list" role="group" aria-label="选择月份">
-          <button type="button" class="month-btn" data-month="11">12 月</button>
+          <button type="button" class="month-btn" data-month="11">2026 年 12 月</button>
+          <button type="button" class="month-btn" data-month="12">2027 年 1 月</button>
         </div>
       </div>
       <h2 id="calTitle">2026 年 12 月整月排班</h2>
@@ -349,7 +350,7 @@
         <div class="shift-btn" data-shift="DO"><span class="name">DO</span><span class="time">例假休息</span></div>
       </div>
 
-      <footer id="pageFooter">班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。</footer>
+      <footer id="pageFooter">班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。2027 年 1 月排班已更新（1 月 26 日公司年会）；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。</footer>
     </main>
 
     <script>
@@ -387,7 +388,7 @@
         return when+"休息，不用设闹钟。";
       }
       // ===== 人员名单：以后加同事，只往 PEOPLE 里加一条数据即可，版式不用动 =====
-      // months 里 11 = 2026 年 12 月（31 天）；每条 schedule 第 0 位留空，index = 日期。
+      // months 里 11 = 2026 年 12 月，12 = 2027 年 1 月（各 31 天，2026-12-29 照片逐格核对；1 月 26 日公司年会）；每条 schedule 第 0 位留空，index = 日期。
       // 12 月佩琳（2026-11-29 照片逐格核对）：C 5 天（1–5 日），J1 12 天（7–12、22–27 日），M 7 天（15–19、30–31 日），DO 5 天（6、13、14、21、28 日），PH 1 天（20 日），AL 1 天（29 日），共 31 天。
       var PEOPLE = [
         { name: "佩琳",
@@ -396,7 +397,13 @@
               "C","C","C","C","C","DO","J1","J1","J1","J1",
               "J1","J1","DO","DO","M","M","M","M","M","PH",
               "DO","J1","J1","J1","J1","J1","J1","DO","AL","M",
+              "M",
+            12: [null,
+              "M","M","M","M","M","M","M","M","M","DO",
+              "DO","DO","DO","DO","DO","DO","J1","J1","J1","M",
+              "M","M","M","M","M","M","M","M","M","M",
               "M"
+            ]
             ]
           } },
         // 黄仕鑫：12 月（2026-11-29 照片逐格核对）：J1 17 天（2–5、8–12、15–20、30–31 日），C 7 天（22–28 日），DO 6 天（1、6、7、14、21、29 日），AL/NP 各半 1 天（13 日，2026-12-13 更新表），共 31 天。
@@ -407,7 +414,13 @@
               "DO","J1","J1","J1","J1","DO","DO","J1","J1","J1",
               "J1","J1","ALNP","DO","J1","J1","J1","J1","J1","J1",
               "DO","C","C","C","C","C","C","C","DO","J1",
+              "J1",
+            12: [null,
+              "J1","J1","DO","C","C","C","C","C","C","C",
+              "J1","DO","DO","C","C","C","C","C","DO","J1",
+              "J1","J1","J1","J1","DO","DO","DO","C","J1","J1",
               "J1"
+            ]
             ]
           } }
       ];
@@ -419,7 +432,13 @@
               "J","J","J","AL","AL","J","J","J","J","J",
               "DO","DO","J","J","J","J","DO","J","J","J",
               "J","DO","J","J","J","DO","J","J","J","J",
-              "DO"
+              "DO",
+            12: [null,
+              "J","J","J","DO","J","J","J","J","DO","J",
+              "J","J","J","J","DO","J","J","J","J","DO",
+              "DO","J","J","J","J","KAL","DO","DO","J","J",
+              "J"
+            ]
             ]
           } },
         { name: "胡艳", months: {
@@ -427,7 +446,13 @@
               "D","D","D","D","D","DO","DO","D","D","D",
               "D","D","DO","DO","D","D","D","D","DO","D",
               "D","D","DO","DAL","D","D","DO","DO","D","D",
-              "D"
+              "D",
+            12: [null,
+              "D","D","DO","DO","DO","D","D","D","D","DO",
+              "D","D","D","D","D","D","DO","D","D","D",
+              "D","D","D","DO","D","D","D","D","D","D",
+              "DO"
+            ]
             ]
           } },
         { name: "王花莉", months: {
@@ -435,7 +460,13 @@
               "C","C","DO","C","C","C","C","C","C","DO",
               "DO","C","C","C","C","C","C","DOAL","AL","PH",
               "J1","J1","J1","J1","J1","J1","J1","DO","C","C",
+              "C",
+            12: [null,
+              "C","C","C","J1","DO","DO","J1","J1","J1","J1",
+              "DO","J1","J1","J1","J1","J1","DO","DO","C","C",
+              "C","C","C","C","DO","C","J1","J1","DO","C",
               "C"
+            ]
             ]
           } },
         { name: "温廷拔", months: {
@@ -443,7 +474,13 @@
               "M","M","M","M","M","M","DO","M","M","M",
               "M","M","M","M","DO","DO","DO","C","C","C",
               "C","DO","DO","C","C","C","C","J1","J1","AL",
-              "J1"
+              "J1",
+            12: [null,
+              "J1","J1","J1","J1","J1","DO","DO","C","C","C",
+              "C","C","C","DO","J1","J1","J1","DO","DO","J1",
+              "J1","J1","J1","J1","J1","J1","DO","DO","C","C",
+              "C"
+            ]
             ]
           } },
         { name: "梁绍隆", months: {
@@ -451,7 +488,13 @@
               "J1","J1","J1","J1","J1","J1","M","DO","DO","C",
               "C","C","C","J1","J1","GNP","DO","DO","DO","M",
               "M","M","M","M","M","M","M","M","M","DO",
-              "AL"
+              "AL",
+            12: [null,
+              "PH","DO","C","C","C","C","C","C","DO","M",
+              "M","M","M","M","M","M","M","M","M","DO",
+              "DO","DO","J1","J1","J1","J1","G","G","DO","J1",
+              "J1"
+            ]
             ]
           } },
         { name: "李莉莉", months: {
@@ -459,7 +502,13 @@
               "DO","DO","C","C","C","C","C","C","C","C",
               "C","DO","DO","C","C","J1","J1","DO","C","C",
               "G","G","DOAL","J1","J1","J1","AL","C","C","C",
+              "C",
+            12: [null,
+              "C","C","DO","J1","J1","J1","J1","J1","DO","DO",
+              "C","C","C","C","C","C","C","DO","C","C",
+              "C","DO","DO","C","C","C","C","DO","C","C",
               "C"
+            ]
             ]
           } },
         { name: "刘锦杏", months: {
@@ -467,7 +516,13 @@
               "G","DO","DO","DO","DO","C1","C1","C1","C1","C1",
               "C1","C1","C1","DO","C1","C1","C1","C1","C1","C1",
               "C1","C1","C1","DO","AL","J1","J1","J1","J1","J1",
-              "G"
+              "G",
+            12: [null,
+              "C1","DO","J1","J1","J1","J1","DO","DO","J1","J1",
+              "J1","J1","G","G","DO","J1","J1","J1","J1","J1",
+              "G","C1","C1","DO","G","C1","C1","C1","C1","DO",
+              "DO"
+            ]
             ]
           } },
         { name: "钟彩甄", months: {
@@ -475,7 +530,13 @@
               "J1","DO","DO","J1","J1","J1","J1","J1","DO","DO",
               "J1","J1","J1","G","DO","DO","J1","J1","J1","J1",
               "J1","J1","G","C","DO","DO","AL","J1","J1","J1",
+              "J1",
+            12: [null,
+              "J1","J1","J1","DO","DO","J1","J1","J1","J1","J1",
+              "J1","J1","J1","J1","DO","DO","J1","J1","J1","J1",
+              "J1","J1","DO","DO","DO","ALG","J1","J1","J1","J1",
               "J1"
+            ]
             ]
           } },
         { name: "刘依桐", months: {
@@ -483,7 +544,13 @@
               "DO","G","G","I","I","I","J1","DO","J1","J1",
               "I","I","I","J1","J1","DO","G","G","I","I",
               "DO","DO","AL","AL","C1","C1","C1","C1","C1","C1",
+              "DO",
+            12: [null,
+              "PH","C1","C1","C1","C1","C1","C1","C1","DO","G",
+              "C1","C1","C1","DO","DO","G","C1","C1","C1","C1",
+              "DO","C1","C1","C1","C1","C1","J1","J1","J1","DO",
               "DO"
+            ]
             ]
           } }
       ];
@@ -492,17 +559,21 @@
       // 休息代码（图例）：DO 例假、AL 年假、PH 公眾假期、CO 補假、OP 加班補假、WL 福利假、MR 婚假、ML 產假、NP 無薪、PL 侍產假、SL 病假，及各半日格（DOAL/CAL/EAL/ALSL/ALG）。
       var ROSTER_REST = ["DO", "AL", "PH", "CO", "OP", "WL", "MR", "ML", "NP", "PL", "SL", "DOAL", "CAL", "EAL", "ALSL", "ALG", "ALNP"];
       // 算某天各班次都有谁：上班班次各一行（C、J1、M 在前），休息（DO/AL/PH 及各半格）合成一行；没数据的人不出现。
+      function monthKeyOf(d){ if (d.getFullYear()===2026 && d.getMonth()===11) return 11; if (d.getFullYear()===2027 && d.getMonth()===0) return 12; return null; }
+      function yearOfKey(k){ return k===12 ? 2027 : 2026; }
+      function monthIdxOfKey(k){ return k===12 ? 0 : k; }
       function rosterListFor(date){
-        if (date.getFullYear() !== 2026 || date.getMonth() !== 11) return "";
+        var mk = monthKeyOf(date); if (mk === null) return "";
         var groups = {};
         var rest = [];
         PEOPLE.concat(ROSTER).forEach(function(p){
-          var sch = p.months[date.getMonth()];
+          var sch = p.months[mk];
           if (!sch) return;
           var code = sch[date.getDate()];
           if (!code || code === "NA") return;
           if (code === "DAL") code = "D"; // D/AL 各半：上半天 D 班
-          if (code === "GNP") code = "G"; // G/NP 各半：上半天 G 班，下半天无薪假
+          if (code === "GNP") code = "G";
+          if (code === "KAL") code = "K"; // K/AL 各半：上半天 K 班
           if (ROSTER_REST.indexOf(code) !== -1) rest.push(p.name);
           else { (groups[code] = groups[code] || []).push(p.name); }
         });
@@ -514,7 +585,9 @@
           if (ROSTER_WORK_ORDER.indexOf(code) === -1) lines.push(code + "班：" + groups[code].join("、"));
         });
         if (rest.length) lines.push("休息：" + rest.join("、"));
-        return lines.join("<br>");
+        var out = lines.join("<br>");
+        if (date.getFullYear()===2027 && date.getMonth()===0 && date.getDate()===26) out += (out?"<br>":"") + "🎉 公司年会";
+        return out;
       }
       var PERSON_KEY = "shiftCalcPerson";
       var currentPerson = -1; // 还没选人时为 -1：首次打开只显示选名字的名单，不默认显示任何人的班
@@ -532,8 +605,8 @@
       }
       var WEEK = ["周日","周一","周二","周三","周四","周五","周六"];
       var now0 = new Date();
-      // 只留 12 月：日历默认显示 12 月。
-      var currentMonth = 11; // 2026 年 12 月
+      // 默认显示当月（2026 年 12 月或 2027 年 1 月），其余时间默认 2027 年 1 月。
+      var currentMonth = monthKeyOf(now0) !== null ? monthKeyOf(now0) : 12;
 
       function scheduleFor(personIdx, monthIdx){
         var p = PEOPLE[personIdx];
@@ -541,8 +614,8 @@
         return p.months[monthIdx] || null;
       }
       function shiftOfDate(d){
-        if (d.getFullYear()!==2026) return null;
-        var sched = scheduleFor(currentPerson, d.getMonth());
+        var mk = monthKeyOf(d); if (mk===null) return null;
+        var sched = scheduleFor(currentPerson, mk);
         if (!sched) return null;
         return sched[d.getDate()] || null;
       }
@@ -550,8 +623,8 @@
       function widgetPersonIdx(){ return currentPerson >= 0 ? currentPerson : 0; }
       function widgetHasAlarms(){ return PEOPLE[widgetPersonIdx()].alarms !== false; }
       function shiftOfDateWidget(d){
-        if (d.getFullYear()!==2026) return null;
-        var sched = scheduleFor(widgetPersonIdx(), d.getMonth());
+        var mk = monthKeyOf(d); if (mk===null) return null;
+        var sched = scheduleFor(widgetPersonIdx(), mk);
         if (!sched) return null;
         return sched[d.getDate()] || null;
       }
@@ -596,13 +669,13 @@
             (personHasAlarms() ? "今天 14:30 上班，23:30 下班。出门闹钟 13:30，上午可以多睡一会儿。" : "今天 14:30 上班，23:30 下班。上午可以多睡一会儿。");
         }
       } else {
-        var hasMonth = hasSchedule(currentPerson, now.getMonth());
-        tBadge.textContent = hasMonth ? "不在 12 月排班内" : "这个月还没有排班";
+        var hasMonth = monthKeyOf(now)!==null && hasSchedule(currentPerson, monthKeyOf(now));
+        tBadge.textContent = "这个月还没有排班";
         tBadge.className = "badge DO";
         tShift.innerHTML = "暂无排班";
-        tTimes.innerHTML = hasMonth ? "当前日期不在 2026 年 12 月排班表范围内" : "这个月还没有"+PEOPLE[currentPerson].name+"的排班表";
+        tTimes.innerHTML = "这个月还没有"+PEOPLE[currentPerson].name+"的排班表";
         tAlarms.innerHTML = "";
-        tNote.textContent = hasMonth ? "下面可以看到各班次的时间。" : "只有 12 月的班表，点上面 12 月可以看。";
+        tNote.textContent = "点上面月份可以看 2026 年 12 月或 2027 年 1 月班表。";
       }
       // 提示语换成当日班次名单（2026-11-29 佩琳要求）：有名单就显示名单，没名单才保留原来的提示语
       var listToday = rosterListFor(now);
@@ -638,13 +711,13 @@
             (personHasAlarms() ? "明天 14:30 上班，23:30 下班。闹钟 12:50 起，记得提前开好 J1 班闹钟组。" : "明天 14:30 上班，23:30 下班。");
         }
       } else {
-        var hasMonthTm = hasSchedule(currentPerson, tomorrow.getMonth());
-        tmBadge.textContent = hasMonthTm ? "不在 12 月排班内" : "这个月还没有排班";
+        var hasMonthTm = monthKeyOf(tomorrow)!==null && hasSchedule(currentPerson, monthKeyOf(tomorrow));
+        tmBadge.textContent = "这个月还没有排班";
         tmBadge.className = "badge DO";
         tmShift.innerHTML = "暂无排班";
-        tmTimes.innerHTML = hasMonthTm ? "明天不在 2026 年 12 月排班表范围内" : "这个月还没有"+PEOPLE[currentPerson].name+"的排班表";
+        tmTimes.innerHTML = "这个月还没有"+PEOPLE[currentPerson].name+"的排班表";
         tmAlarms.innerHTML = "";
-        tmNote.textContent = hasMonthTm ? "下面可以看到各班次的时间。" : "只有 12 月的班表，点上面 12 月可以看。";
+        tmNote.textContent = "点上面月份可以看 2026 年 12 月或 2027 年 1 月班表。";
       }
       // 提示语换成当日班次名单（2026-11-29 佩琳要求）：有名单就显示名单，没名单才保留原来的提示语
       var listTomorrow = rosterListFor(tomorrow);
@@ -666,15 +739,15 @@
       }
 
       // ===== Calendar + stats =====
-      var MONTH_DAYS = { 11: 31 };
+      var MONTH_DAYS = { 11: 31, 12: 31 };
       var calGrid = document.getElementById("calGrid");
       function renderCalendar(){
         var schedule = scheduleFor(currentPerson, currentMonth);
-        var monthNum = currentMonth+1;
-        document.getElementById("calTitle").textContent = "2026 年 "+monthNum+" 月整月排班";
+        var monthNum = monthIdxOfKey(currentMonth)+1;
+        document.getElementById("calTitle").textContent = yearOfKey(currentMonth)+" 年 "+monthNum+" 月整月排班";
         document.getElementById("calMonthLabel").textContent = monthNum+" 月";
         if (!schedule){
-          var avail = Object.keys(PEOPLE[currentPerson].months).map(function(k){ return (parseInt(k,10)+1)+" 月"; }).join("、");
+          var avail = Object.keys(PEOPLE[currentPerson].months).map(function(k){ k=parseInt(k,10); return yearOfKey(k)+" 年 "+(monthIdxOfKey(k)+1)+" 月"; }).join("、");
           document.getElementById("calSub").textContent = "这个月还没有"+PEOPLE[currentPerson].name+"的排班表，只有"+avail+"的。";
           calGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px 0;margin:0;">这个月还没有排班表，点上面切到有排班的月份。</p>';
           document.getElementById("statC").textContent = 0;
@@ -690,14 +763,14 @@
         }
         document.getElementById("calSub").textContent = "按"+PEOPLE[currentPerson].name+" "+monthNum+" 月的排班表排的。点任意一天，下方显示当天各班次都有谁；带绿框的是今天。";
         var html = "";
-        var firstDow = new Date(2026,currentMonth,1).getDay();
+        var firstDow = new Date(yearOfKey(currentMonth),monthIdxOfKey(currentMonth),1).getDay();
         for (var i=0;i<firstDow;i++) html += '<span class="day empty"></span>';
         var counts = { C:0, J1:0, M:0, DO:0, PH:0, AL:0, DOAL:0, ALNP:0 };
         var days = MONTH_DAYS[currentMonth];
         for (var d=1; d<=days; d++){
           var code = schedule[d];
           if (counts[code] !== undefined) counts[code]++;
-          var isToday = (now.getFullYear()===2026 && now.getMonth()===currentMonth && now.getDate()===d);
+          var isToday = (monthKeyOf(now)===currentMonth && now.getDate()===d);
           html += '<button type="button" class="day '+code+(isToday?" is-today":"")+'" data-day="'+d+'" aria-label="'+monthNum+'月'+d+'日 '+SHIFTS[code].label+'"><span class="d">'+d+'</span><span class="s">'+SHIFTS[code].short+'</span></button>';
         }
         calGrid.innerHTML = html;
@@ -715,7 +788,7 @@
         calGrid.querySelectorAll(".day[data-day]").forEach(function(el){
           el.addEventListener("click", function(){
             var dayNum = parseInt(el.getAttribute("data-day"),10);
-            renderDayRoster(new Date(2026, currentMonth, dayNum));
+            renderDayRoster(new Date(yearOfKey(currentMonth), monthIdxOfKey(currentMonth), dayNum));
             document.getElementById("dayRosterCard").scrollIntoView({behavior:"smooth", block:"nearest"});
           });
         });
@@ -728,10 +801,10 @@
             renderCalendar();
             // 切月后名单默认显示该月今天（若今天在该月），否则显示该月 1 日
             if (scheduleFor(currentPerson, currentMonth)){
-              if (now.getFullYear()===2026 && now.getMonth()===currentMonth){
+              if (monthKeyOf(now)===currentMonth){
                 renderDayRoster(now);
               } else {
-                renderDayRoster(new Date(2026, currentMonth, 1));
+                renderDayRoster(new Date(yearOfKey(currentMonth), monthIdxOfKey(currentMonth), 1));
               }
             }
           }
@@ -745,10 +818,10 @@
         renderCalendar();
         // 名单卡片默认显示今天（今天在 12 月内），否则显示 1 日
         if (scheduleFor(currentPerson, currentMonth)){
-          if (now.getFullYear()===2026 && now.getMonth()===currentMonth){
+          if (monthKeyOf(now)===currentMonth){
             renderDayRoster(now);
           } else {
-            renderDayRoster(new Date(2026, currentMonth, 1));
+            renderDayRoster(new Date(yearOfKey(currentMonth), monthIdxOfKey(currentMonth), 1));
           }
         }
         document.querySelectorAll(".person-btn").forEach(function(b, i){
@@ -758,8 +831,8 @@
         // 下面班次时间那排卡片谁都不加闹钟提示（2026-12-02 佩琳要求）
         document.getElementById("shiftSub").textContent = "各班次的上班时间。想看某天都有谁上班，点上面整月排班里的日期。";
         document.getElementById("pageFooter").innerHTML = personHasAlarms()
-          ? "班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。"
-          : "班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>12 月排班已更新；PH 为公众假期、AL 为年假，都是休息日。";
+          ? "班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>闹钟为你手机时钟里现有的三段式：起床 / 洗漱 / 出门。2027 年 1 月排班已更新（1 月 26 日公司年会）；PH 为公众假期、AL 为年假，都是休息日，不用设闹钟。"
+          : "班次时间：C 07:00–16:00 · J1 14:30–23:30 · M 23:00–次日 08:00<br>2027 年 1 月排班已更新（1 月 26 日公司年会）；PH 为公众假期、AL 为年假，都是休息日。";
         var BTN_TIME = { C: "07:00 – 16:00", J1: "14:30 – 23:30", M: "23:00 – 次日 08:00" };
         document.querySelectorAll(".shift-btn").forEach(function(b){
           var code = b.getAttribute("data-shift");
