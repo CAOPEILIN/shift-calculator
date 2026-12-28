@@ -591,11 +591,17 @@
         return out;
       }
       var PERSON_KEY = "shiftCalcPerson";
-      var currentPerson = -1; // 还没选人时为 -1：首次打开只显示选名字的名单，不默认显示任何人的班
-      try {
-        var savedName = localStorage.getItem(PERSON_KEY);
-        if (savedName) PEOPLE.forEach(function(p, i){ if (p.name===savedName) currentPerson = i; });
-      } catch(e){}
+      // 本机尚未选人时返回 -1，首次打开只显示选人名单。
+      function savedPersonIndex(){
+        try {
+          var name = localStorage.getItem(PERSON_KEY);
+          for (var i=0; i<PEOPLE.length; i++){
+            if (PEOPLE[i].name===name) return i;
+          }
+        } catch(e){ /* 禁用本地存储时仍能在本页选人 */ }
+        return -1;
+      }
+      var currentPerson = savedPersonIndex();
       function hasSchedule(personIdx, monthIdx){
         var p = PEOPLE[personIdx];
         return !!(p && p.months[monthIdx]);
@@ -605,9 +611,10 @@
         return months.length ? months[0] : currentMonth;
       }
       var WEEK = ["周日","周一","周二","周三","周四","周五","周六"];
-      var now0 = new Date();
-      // 默认显示当月（2026 年 12 月或 2027 年 1 月），其余时间默认 2027 年 1 月。
-      var currentMonth = monthKeyOf(now0) !== null ? monthKeyOf(now0) : 12;
+      var now = new Date();
+      var tomorrow = localTime(now, 1);
+      // 默认显示当月，超出已发布的范围时仍可浏览最后一个月。
+      var currentMonth = monthKeyOf(now) !== null ? monthKeyOf(now) : 12;
 
       function scheduleFor(personIdx, monthIdx){
         var p = PEOPLE[personIdx];
@@ -633,16 +640,39 @@
         return d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · "+WEEK[d.getDay()];
       }
 
-      var now = new Date();
-      var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
-      var todayCode = null;
-      var tomorrowCode = null;
+      // 按班次开始日查表。午夜后的在岗状态单独计算，不改变当天排班、闹钟或统计。
+      function localTime(date, offset, hhmm){
+        var time = (hhmm || "00:00").split(":");
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate()+offset, +time[0], +time[1]);
+      }
+      function sameDay(a, b){
+        return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+      }
+      function nightPhase(date){
+        if (date < localTime(date, 0, SHIFTS.M.end)) return "morning";
+        if (date >= localTime(date, 0, SHIFTS.M.start)) return "evening";
+        return "day";
+      }
+      function activeNight(lookup){
+        var phase = nightPhase(now);
+        if (phase==="morning" && lookup(localTime(now, -1))==="M") return "previous";
+        if (phase==="evening" && lookup(now)==="M") return "current";
+        return null;
+      }
+      function afterNight(code){
+        if (!code || code==="NA") return "今天暂无新排班";
+        if (isRest(code)) return "下班后休息（"+SHIFTS[code].label+"）";
+        return (code==="M" ? "今晚 " : "今天 ")+SHIFTS[code].start+" 再上 "+SHIFTS[code].label;
+      }
+      function restAfterM(today, next){
+        return today==="M" && next && next!=="NA" && isRest(next);
+      }
 
       // ===== Today card =====
       // 闹钟提示：默认显示；某人 alarms 设为 false 时，今日/明日卡片、小组件和页脚都不提闹钟，只显示班次时间。
       function personHasAlarms(){ return PEOPLE[currentPerson].alarms !== false; }
       function renderToday(){
-      todayCode = shiftOfDate(now);
+      var todayCode = shiftOfDate(now);
       document.getElementById("todayDate").innerHTML = "今天 · <strong>"+fmtDate(now)+"</strong>";
       var tShift = document.getElementById("todayShift");
       var tTimes = document.getElementById("todayTimes");
@@ -666,11 +696,10 @@
             return '<div class="alarm-chip"><span>'+a.label+'</span> <b>'+a.t+'</b></div>';
           }).join("") : "";
           tNote.textContent = todayCode==="M" ? (personHasAlarms() ? "今晚 23:00 上班，明早 08:00 下班。出门闹钟 21:55，记得提前开好 M 班闹钟组。" : "今晚 23:00 上班，明早 08:00 下班。") :
-            todayCode==="C" ? (personHasAlarms() ? "明早 07:00 上班。出门闹钟 05:55，今晚早点睡，记得开 C 班闹钟组。" : "明早 07:00 上班。今晚早点睡。") :
+            todayCode==="C" ? (personHasAlarms() ? "今天 07:00 上班。出门闹钟 05:55。" : "今天 07:00 上班。") :
             (personHasAlarms() ? "今天 14:30 上班，23:30 下班。出门闹钟 13:30，上午可以多睡一会儿。" : "今天 14:30 上班，23:30 下班。上午可以多睡一会儿。");
         }
       } else {
-        var hasMonth = monthKeyOf(now)!==null && hasSchedule(currentPerson, monthKeyOf(now));
         tBadge.textContent = "这个月还没有排班";
         tBadge.className = "badge DO";
         tShift.innerHTML = "暂无排班";
@@ -681,16 +710,21 @@
       // 提示语换成当日班次名单（2026-11-29 佩琳要求）：有名单就显示名单，没名单才保留原来的提示语
       var listToday = rosterListFor(now);
       if (listToday) tNote.innerHTML = listToday;
-      // 凌晨 08:00 前若昨晚是 M 班，提示仍在夜班中
-      if (now.getHours() < 8){
-        var yest = new Date(now.getFullYear(), now.getMonth(), now.getDate()-1);
-        if (shiftOfDate(yest) === "M") tNote.innerHTML = "你现在还在昨晚 M 班中，今早 08:00 下班。" + (tNote.innerHTML ? "<br>" + tNote.innerHTML : "");
+      var night = activeNight(shiftOfDate);
+      if (night){
+        tBadge.textContent = "夜班进行中";
+        tBadge.className = "badge M";
+        if (night==="previous"){
+          tShift.innerHTML = "M&nbsp;班 <small>夜班</small>";
+          tTimes.innerHTML = "<span>昨晚</span> "+SHIFTS.M.start+" &nbsp;→&nbsp; <span>今早</span> "+SHIFTS.M.end+" <span>下班</span>";
+          tNote.innerHTML = afterNight(todayCode)+"。"+(listToday ? "<br>"+listToday : "");
+        }
       }
       }
 
       // ===== Tomorrow card (below today) =====
       function renderTomorrow(){
-      tomorrowCode = shiftOfDate(tomorrow);
+      var tomorrowCode = shiftOfDate(tomorrow);
       document.getElementById("tomorrowDate").innerHTML = "明天 · <strong>"+fmtDate(tomorrow)+"</strong>";
       var tmShift = document.getElementById("tomorrowShift");
       var tmTimes = document.getElementById("tomorrowTimes");
@@ -704,6 +738,10 @@
         if (isRest(tomorrowCode)){
           tmShift.innerHTML = restShiftHtml(tomorrowCode);
           tmTimes.innerHTML = tomorrowCode==="NA" ? "明天没有排班记录" : "明天不用上班";
+          if (restAfterM(shiftOfDate(now), tomorrowCode)){
+            tmBadge.textContent = "下班后休息";
+            tmTimes.textContent = "明早 "+SHIFTS.M.end+" 下班后休息";
+          }
           tmAlarms.innerHTML = "";
           tmNote.textContent = tomorrowCode==="DO" ? (personHasAlarms() ? "明天休息，不用设闹钟。" : "明天休息。") : restNote(tomorrowCode, "明天");
         } else {
@@ -717,7 +755,6 @@
             (personHasAlarms() ? "明天 14:30 上班，23:30 下班。闹钟 12:50 起，记得提前开好 J1 班闹钟组。" : "明天 14:30 上班，23:30 下班。");
         }
       } else {
-        var hasMonthTm = monthKeyOf(tomorrow)!==null && hasSchedule(currentPerson, monthKeyOf(tomorrow));
         tmBadge.textContent = "这个月还没有排班";
         tmBadge.className = "badge DO";
         tmShift.innerHTML = "暂无排班";
@@ -747,6 +784,14 @@
       // ===== Calendar + stats =====
       var MONTH_DAYS = { 11: 31, 12: 31 };
       var calGrid = document.getElementById("calGrid");
+      // 沿用原有合计栏，年假和无薪假分别计算，详情供悬停和屏幕阅读器读取。
+      function renderLeaveTotal(annual, unpaid){
+        var total = document.getElementById("statAL");
+        var detail = "年假 "+annual+" 天，无薪假 "+unpaid+" 天";
+        total.textContent = annual + unpaid;
+        total.title = detail;
+        total.setAttribute("aria-label", "合计 "+(annual+unpaid)+" 天，"+detail);
+      }
       function renderCalendar(){
         var schedule = scheduleFor(currentPerson, currentMonth);
         var monthNum = monthIdxOfKey(currentMonth)+1;
@@ -761,7 +806,7 @@
           document.getElementById("statM").textContent = 0;
           document.getElementById("statDO").textContent = 0;
           document.getElementById("statPH").textContent = 0;
-          document.getElementById("statAL").textContent = 0;
+          renderLeaveTotal(0, 0);
           document.querySelectorAll(".month-btn").forEach(function(b){
             b.classList.toggle("active", parseInt(b.getAttribute("data-month"),10)===currentMonth);
           });
@@ -787,7 +832,9 @@
         document.getElementById("statM").textContent = fmtCount(counts.M);
         document.getElementById("statDO").textContent = fmtCount(counts.DO + counts.DOAL * 0.5);
         document.getElementById("statPH").textContent = fmtCount(counts.PH);
-        document.getElementById("statAL").textContent = fmtCount(counts.AL + counts.DOAL * 0.5 + counts.ALNP);
+        var annual = counts.AL + (counts.DOAL + counts.ALNP) * 0.5;
+        var unpaid = counts.ALNP * 0.5;
+        renderLeaveTotal(annual, unpaid);
         document.querySelectorAll(".month-btn").forEach(function(b){
           b.classList.toggle("active", parseInt(b.getAttribute("data-month"),10)===currentMonth);
         });
@@ -822,7 +869,7 @@
         renderToday();
         renderTomorrow();
         renderCalendar();
-        // 名单卡片默认显示今天（今天在 12 月内），否则显示 1 日
+        // 默认选中今天，浏览其他月份时选中该月 1 日。
         if (scheduleFor(currentPerson, currentMonth)){
           if (monthKeyOf(now)===currentMonth){
             renderDayRoster(now);
@@ -859,6 +906,7 @@
         document.getElementById("app").hidden = false;
         if (!hasSchedule(currentPerson, currentMonth)) currentMonth = firstMonthFor(currentPerson);
         renderPerson();
+        renderWidget();
       }
       var personList = document.getElementById("personList");
       var pickList = document.getElementById("pickList");
@@ -885,59 +933,119 @@
       } else {
         document.getElementById("pickGate").hidden = false;
         document.getElementById("app").hidden = true;
+        renderWidget();
       }
 
       // ===== Widget: top = today, bottom = tomorrow (+ week strip on large) =====
-      var wSize = document.documentElement.getAttribute("data-hatch-size") || "";
-      var wCompact = (wSize==="small" || wSize==="watch" || wSize==="watch_round");
-      document.getElementById("wDate").textContent = "今天 · "+(now.getMonth()+1)+"月"+now.getDate()+"日 "+WEEK[now.getDay()];
-      todayCode = shiftOfDateWidget(now);
-      tomorrowCode = shiftOfDateWidget(tomorrow);
-      if (todayCode){
-        var ws = SHIFTS[todayCode];
-        document.getElementById("wShift").textContent = isRest(todayCode) ? "休息 "+ws.short : ws.label;
-        document.getElementById("wTimes").textContent = isRest(todayCode) ? "今天不用上班" :
-          wCompact ? ws.start+" → "+ws.end+(ws.nextDay?" 次日":"") :
-                     ws.start+" 上班 → "+ws.end+(ws.nextDay?" (次日)":"")+" 下班";
-        document.getElementById("wAlarms").textContent = !widgetHasAlarms() ? "" :
-          isRest(todayCode) ? "不用设闹钟" : "闹钟 "+ws.alarms.map(function(a){return a.t+" "+a.label;}).join(" · ");
-      } else {
-        document.getElementById("wShift").textContent = "暂无排班";
-        document.getElementById("wTimes").textContent = "这个月还没有排班";
-        document.getElementById("wAlarms").textContent = "";
+      function renderWidget(){
+        var wSize = document.documentElement.getAttribute("data-hatch-size") || "";
+        var wCompact = (wSize==="small" || wSize==="watch" || wSize==="watch_round");
+        document.getElementById("wDate").textContent = "今天 · "+(now.getMonth()+1)+"月"+now.getDate()+"日 "+WEEK[now.getDay()];
+        var todayCode = shiftOfDateWidget(now);
+        var tomorrowCode = shiftOfDateWidget(tomorrow);
+        if (todayCode){
+          var ws = SHIFTS[todayCode];
+          document.getElementById("wShift").textContent = isRest(todayCode) ? "休息 "+ws.short : ws.label;
+          document.getElementById("wTimes").textContent = isRest(todayCode) ? "今天不用上班" :
+            wCompact ? ws.start+" → "+ws.end+(ws.nextDay?" 次日":"") :
+                       ws.start+" 上班 → "+ws.end+(ws.nextDay?" (次日)":"")+" 下班";
+          document.getElementById("wAlarms").textContent = !widgetHasAlarms() ? "" :
+            isRest(todayCode) ? "不用设闹钟" : "闹钟 "+ws.alarms.map(function(a){return a.t+" "+a.label;}).join(" · ");
+        } else {
+          document.getElementById("wShift").textContent = "暂无排班";
+          document.getElementById("wTimes").textContent = "这个月还没有排班";
+          document.getElementById("wAlarms").textContent = "";
+        }
+        var night = activeNight(shiftOfDateWidget);
+        if (night){
+          document.getElementById("wShift").textContent = "夜班中";
+          var endText = (night==="previous" ? "今早 " : "明早 ")+SHIFTS.M.end+" 下班";
+          if (night==="previous" && !wCompact){
+            var rest = todayCode && todayCode!=="NA" && isRest(todayCode);
+            endText += " · "+(rest ? SHIFTS[todayCode].short+" 休息" : afterNight(todayCode));
+          }
+          document.getElementById("wTimes").textContent = endText;
+        }
+        var wTm = document.getElementById("wTomorrow");
+        var wTmA = document.getElementById("wTmAlarms");
+        if (tomorrowCode){
+          var wts = SHIFTS[tomorrowCode];
+          var tmText;
+          if (restAfterM(todayCode, tomorrowCode)){
+            tmText = SHIFTS.M.end+" 后休息 "+wts.short;
+            wTmA.textContent = widgetHasAlarms() ? "下班后休息，不用设闹钟" : "下班后休息";
+          } else if (isRest(tomorrowCode)){
+            tmText = "休息 "+wts.short+(wCompact ? "" : " · 不用上班");
+            wTmA.textContent = widgetHasAlarms() ? "明天休息，不用设闹钟" : "明天休息";
+          } else {
+            tmText = wCompact ? wts.short+" 班 "+wts.start : wts.label+" · "+wts.start+" 上班";
+            wTmA.textContent = widgetHasAlarms() ? "明天闹钟 "+wts.alarms.map(function(a){return a.t;}).join(" · ") : "";
+          }
+          wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> "+tmText;
+        } else {
+          wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> 暂无排班";
+          wTmA.textContent = "";
+        }
+        // Week strip: today + next 6 days (large widget only; CSS hides it elsewhere)
+        var WD1 = ["日","一","二","三","四","五","六"];
+        var weekHtml = "";
+        for (var wi=0; wi<7; wi++){
+          var wd = localTime(now, wi);
+          var wc = shiftOfDateWidget(wd);
+          weekHtml += '<div class="w-day '+(wc||"")+(wi===0?" is-today":"")+'">' +
+            '<span class="wd">'+(wi===0?"今天":"周"+WD1[wd.getDay()])+'</span>' +
+            '<span class="wn">'+wd.getDate()+'</span>' +
+            '<span class="ws">'+(wc?SHIFTS[wc].short:"—")+'</span></div>';
+        }
+        document.getElementById("wWeekGrid").innerHTML = weekHtml;
       }
-      var wTm = document.getElementById("wTomorrow");
-      var wTmA = document.getElementById("wTmAlarms");
-      if (tomorrowCode){
-        var wts = SHIFTS[tomorrowCode];
-        wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> "+(isRest(tomorrowCode) ? (wCompact ? "休息 "+wts.short : "休息 "+wts.short+" · 不用上班") : wCompact ? wts.short+" 班 "+wts.start : wts.label+" · "+wts.start+" 上班");
-        wTmA.textContent = !widgetHasAlarms() ? (isRest(tomorrowCode) ? "明天休息" : "") :
-          isRest(tomorrowCode) ? "明天休息，不用设闹钟" : "明天闹钟 "+wts.alarms.map(function(a){return a.t;}).join(" · ");
-      } else {
-        wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> 暂无排班";
-        wTmA.textContent = "";
+      // 午夜、夜班开始和结束时原地更新。后台恢复或从浏览器缓存返回时也对时。
+      var clockTimer;
+      var isWidgetView = document.documentElement.dataset.hatchView==="widget";
+      function scheduleClock(){
+        clearTimeout(clockTimer);
+        var end = localTime(now, 0, SHIFTS.M.end);
+        var start = localTime(now, 0, SHIFTS.M.start);
+        var next = now < end ? end : now < start ? start : tomorrow;
+        // 系统校时后也能自动恢复，正常情况下仅跨过边界才重绘。
+        clockTimer = setTimeout(syncClock, Math.min(300000, Math.max(1, next.getTime()-Date.now())));
       }
-      // Week strip: today + next 6 days (large widget only; CSS hides it elsewhere)
-      var WD1 = ["日","一","二","三","四","五","六"];
-      var weekHtml = "";
-      for (var wi=0; wi<7; wi++){
-        var wd = new Date(now.getFullYear(), now.getMonth(), now.getDate()+wi);
-        var wc = shiftOfDateWidget(wd);
-        weekHtml += '<div class="w-day '+(wc||"")+(wi===0?" is-today":"")+'">' +
-          '<span class="wd">'+(wi===0?"今天":"周"+WD1[wd.getDay()])+'</span>' +
-          '<span class="wn">'+wd.getDate()+'</span>' +
-          '<span class="ws">'+(wc?SHIFTS[wc].short:"—")+'</span></div>';
+      function syncClock(){
+        var previous = now;
+        now = new Date();
+        var dayChanged = !sameDay(previous, now);
+        var phaseChanged = nightPhase(previous)!==nightPhase(now);
+        var selected = isWidgetView ? savedPersonIndex() : currentPerson;
+        var personChanged = selected!==currentPerson;
+        if (personChanged) currentPerson = selected;
+        if (dayChanged){
+          tomorrow = localTime(now, 1);
+          // 若正在翻看其他日期，保留月份和选中日期。
+          var followToday = !rosterDay || sameDay(rosterDay, previous);
+          var month = monthKeyOf(now);
+          if (followToday && month!==null && (currentPerson<0 || hasSchedule(currentPerson, month))){
+            currentMonth = month;
+          }
+          if (currentPerson>=0){
+            renderTomorrow();
+            renderCalendar();
+            if (followToday && month===currentMonth) renderDayRoster(now);
+            else if (rosterDay) renderDayRoster(rosterDay);
+          }
+        }
+        if ((dayChanged || phaseChanged) && currentPerson>=0) renderToday();
+        if (dayChanged || phaseChanged || personChanged) renderWidget();
+        scheduleClock();
       }
-      document.getElementById("wWeekGrid").innerHTML = weekHtml;
-      // 跨午夜/后台恢复后日期变了就自动刷新，避免显示旧班次
-      var loadDateStr = now.getFullYear()+"-"+now.getMonth()+"-"+now.getDate();
-      function checkDateChanged(){
-        var d = new Date();
-        if (d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate() !== loadDateStr) location.reload();
+      scheduleClock();
+      document.addEventListener("visibilitychange", function(){ if (!document.hidden) syncClock(); });
+      window.addEventListener("focus", syncClock);
+      window.addEventListener("pageshow", syncClock);
+      if (isWidgetView){
+        window.addEventListener("storage", function(event){
+          if (event.key===PERSON_KEY || event.key===null) syncClock();
+        });
       }
-      setInterval(checkDateChanged, 30000);
-      document.addEventListener("visibilitychange", function(){ if (!document.hidden) checkDateChanged(); });
-      window.addEventListener("focus", checkDateChanged);
     </script>
   </body>
 </html>
