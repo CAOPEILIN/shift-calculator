@@ -328,7 +328,7 @@
         <div class="stat"><b id="statM">7</b><span>M 班</span></div>
         <div class="stat"><b id="statDO">5</b><span>DO 休息</span></div>
         <div class="stat"><b id="statPH">1</b><span>PH 假期</span></div>
-        <div class="stat"><b id="statAL">1</b><span>AL 年假</span></div>
+        <div class="stat"><b id="statAL">1</b><span>AL/NP 假</span></div>
       </div>
 
       <!-- 当天名单：点日历里的日期，这里显示当天各班次都有谁 -->
@@ -534,7 +534,7 @@
             ],
             12: [null,
               "J1","J1","J1","DO","DO","J1","J1","J1","J1","J1",
-              "J1","J1","J1","J1","DO","DO","J1","J1","J1","J1",
+              "J1","J1","J1","J1","J1","DO","DO","G","J1","J1",
               "J1","J1","DO","DO","DO","ALG","J1","J1","J1","J1",
               "J1"
             ]
@@ -547,17 +547,17 @@
               "DO"
             ],
             12: [null,
-              "PH","C1","C1","C1","C1","C1","C1","C1","DO","G",
-              "C1","C1","C1","DO","DO","G","C1","C1","C1","C1",
+              "PH","C1","C1","C1","C1","C1","C1","DO","G","C1",
+              "C1","C1","DO","DO","G","C1","C1","C1","C1","C1",
               "DO","C1","C1","C1","C1","C1","J1","J1","J1","DO",
               "DO"
             ]
           } }
       ];
       // 班次按上班时间排（2026-11-29 佩琳发来的班表图例）：C 07:00、C1 07:30、D 08:00、E 09:00、F 10:00、G 11:00、I 13:00、J 14:00、J1 14:30、K 15:00、M 23:00、N 00:00（N 是夜班，放 M 后面）。
-      var ROSTER_WORK_ORDER = ["C", "C1", "D", "E", "F", "G", "I", "J", "J1", "K", "M", "N"];
+      var ROSTER_WORK_ORDER = ["C", "C1", "D", "D半天", "E", "F", "G", "G半天", "I", "J", "J1", "K", "K半天", "M", "N"];
       // 休息代码（图例）：DO 例假、AL 年假、PH 公眾假期、CO 補假、OP 加班補假、WL 福利假、MR 婚假、ML 產假、NP 無薪、PL 侍產假、SL 病假，及各半日格（DOAL/CAL/EAL/ALSL/ALG）。
-      var ROSTER_REST = ["DO", "AL", "PH", "CO", "OP", "WL", "MR", "ML", "NP", "PL", "SL", "DOAL", "CAL", "EAL", "ALSL", "ALG", "ALNP"];
+      var ROSTER_REST = ["DO", "AL", "PH", "CO", "OP", "WL", "MR", "ML", "NP", "PL", "SL", "DOAL", "CAL", "EAL", "ALSL", "ALNP"];
       // 算某天各班次都有谁：上班班次各一行（C、J1、M 在前），休息（DO/AL/PH 及各半格）合成一行；没数据的人不出现。
       function monthKeyOf(d){ if (d.getFullYear()===2026 && d.getMonth()===11) return 11; if (d.getFullYear()===2027 && d.getMonth()===0) return 12; return null; }
       function yearOfKey(k){ return k===12 ? 2027 : 2026; }
@@ -571,9 +571,10 @@
           if (!sch) return;
           var code = sch[date.getDate()];
           if (!code || code === "NA") return;
-          if (code === "DAL") code = "D"; // D/AL 各半：上半天 D 班
-          if (code === "GNP") code = "G";
-          if (code === "KAL") code = "K"; // K/AL 各半：上半天 K 班
+          if (code === "DAL") code = "D半天";
+          if (code === "GNP") code = "G半天";
+          if (code === "KAL") code = "K半天";
+          if (code === "ALG") code = "G半天";
           if (ROSTER_REST.indexOf(code) !== -1) rest.push(p.name);
           else { (groups[code] = groups[code] || []).push(p.name); }
         });
@@ -680,6 +681,11 @@
       // 提示语换成当日班次名单（2026-11-29 佩琳要求）：有名单就显示名单，没名单才保留原来的提示语
       var listToday = rosterListFor(now);
       if (listToday) tNote.innerHTML = listToday;
+      // 凌晨 08:00 前若昨晚是 M 班，提示仍在夜班中
+      if (now.getHours() < 8){
+        var yest = new Date(now.getFullYear(), now.getMonth(), now.getDate()-1);
+        if (shiftOfDate(yest) === "M") tNote.innerHTML = "你现在还在昨晚 M 班中，今早 08:00 下班。" + (tNote.innerHTML ? "<br>" + tNote.innerHTML : "");
+      }
       }
 
       // ===== Tomorrow card (below today) =====
@@ -781,7 +787,7 @@
         document.getElementById("statM").textContent = fmtCount(counts.M);
         document.getElementById("statDO").textContent = fmtCount(counts.DO + counts.DOAL * 0.5);
         document.getElementById("statPH").textContent = fmtCount(counts.PH);
-        document.getElementById("statAL").textContent = fmtCount(counts.AL + (counts.DOAL + counts.ALNP) * 0.5);
+        document.getElementById("statAL").textContent = fmtCount(counts.AL + counts.DOAL * 0.5 + counts.ALNP);
         document.querySelectorAll(".month-btn").forEach(function(b){
           b.classList.toggle("active", parseInt(b.getAttribute("data-month"),10)===currentMonth);
         });
@@ -897,7 +903,7 @@
           isRest(todayCode) ? "不用设闹钟" : "闹钟 "+ws.alarms.map(function(a){return a.t+" "+a.label;}).join(" · ");
       } else {
         document.getElementById("wShift").textContent = "暂无排班";
-        document.getElementById("wTimes").textContent = "不在 12 月排班内";
+        document.getElementById("wTimes").textContent = "这个月还没有排班";
         document.getElementById("wAlarms").textContent = "";
       }
       var wTm = document.getElementById("wTomorrow");
@@ -923,6 +929,15 @@
           '<span class="ws">'+(wc?SHIFTS[wc].short:"—")+'</span></div>';
       }
       document.getElementById("wWeekGrid").innerHTML = weekHtml;
+      // 跨午夜/后台恢复后日期变了就自动刷新，避免显示旧班次
+      var loadDateStr = now.getFullYear()+"-"+now.getMonth()+"-"+now.getDate();
+      function checkDateChanged(){
+        var d = new Date();
+        if (d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate() !== loadDateStr) location.reload();
+      }
+      setInterval(checkDateChanged, 30000);
+      document.addEventListener("visibilitychange", function(){ if (!document.hidden) checkDateChanged(); });
+      window.addEventListener("focus", checkDateChanged);
     </script>
   </body>
 </html>
