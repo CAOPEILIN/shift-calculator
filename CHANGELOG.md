@@ -1,8 +1,22 @@
 # 排班更新日志
 
-按澳门时间倒序记录。可搜索排班日期（如 `2027-01-18`）或人员编号。编号按该次提交中 `index.html` 的数组顺序从 01 起算，P 对应 PEOPLE，R 对应 ROSTER。查旧记录时以当时版本为准。
+按澳门时间倒序记录。可搜索排班日期（如 `2027-01-18`）或人员编号。主版编号按该次提交中 `index.html` 的数组顺序从 01 起算，P 对应 PEOPLE，R 对应 ROSTER。查旧记录时以当时版本为准。
 
-[查看所有更新及逐行差异](https://github.com/CAOPEILIN/shift-calculator/commits/main/index.html) · [查看每条日志对应的提交](https://github.com/CAOPEILIN/shift-calculator/blame/main/CHANGELOG.md)
+[同事版历史](https://github.com/CAOPEILIN/shift-calculator/commits/main/colleague.html) · [主版历史](https://github.com/CAOPEILIN/shift-calculator/commits/main/index.html) · [查看每条日志对应的提交](https://github.com/CAOPEILIN/shift-calculator/blame/main/CHANGELOG.md)
+
+## 2026-12-29 · 同事版新增 2027 年 1 月排班
+
+按《前厅部1月份考勤表》录入原有 5 人的 155 格班次。同事版编号按本次 `colleague.html` 的 `PEOPLE_ORDER` 顺序排列。仅新增 1 月，保留 [12 月原始版本](https://github.com/CAOPEILIN/shift-calculator/blob/7baa522bf4151d9fcfb11e1a1576be4adf2c29fd/colleague.html)。主版未变。
+
+| 编号 | A 班 | B 班 | C 班 | D 班 | 休息天数 | 休息日期（1 月） |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| T01 | 3 | 4 | 0 | 20 | 4 | 2、5、6、31 |
+| T02 | 5 | 14 | 7 | 1 | 4 | 4、17、18、27 |
+| T03 | 7 | 13 | 8 | 0 | 3 | 10、19、28 |
+| T04 | 5 | 16 | 6 | 0 | 4 | 7、20、21、25 |
+| T05 | 7 | 8 | 10 | 2 | 4 | 11、14、15、24 |
+
+新增 1 月切换按钮。日历、前后一天、每周班次和小组件支持跨年，页面在午夜或恢复显示时校准日期。用脚本模拟 5 人两个月共 310 个日期，核对班次、星期、统计和跨年显示，全部通过。
 
 ## 2026-12-29 · 2027 年 1 月修订版（29/12）
 

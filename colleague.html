@@ -24,7 +24,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <title>12月排班</title>
+    <title>前厅部排班</title>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       * { box-sizing: border-box; }
@@ -280,6 +280,7 @@
       <!-- Month switch -->
       <div class="month-switch" role="group" aria-label="切换月份">
         <button type="button" class="m-btn" data-month="12">12 月</button>
+        <button type="button" class="m-btn" data-month="1">1 月</button>
       </div>
 
       <div id="noData" role="note">
@@ -366,7 +367,7 @@
       </div>
       </div>
 
-      <footer>班次时间：A 08:00–16:00 · B 16:00–24:00 · C 24:00–次日 08:00 · D 09:00–17:00 · H 10:00–18:00<br>数据来自 2026 年 12 月份考勤表。</footer>
+      <footer>班次时间：A 08:00–16:00 · B 16:00–24:00 · C 24:00–次日 08:00 · D 09:00–17:00 · H 10:00–18:00<br>数据来自 2026 年 12 月和 2027 年 1 月的考勤表。</footer>
     </main>
 
     <script>
@@ -385,43 +386,81 @@
         OFF: { label: "休息", short: "休", start: null, end: null, nextDay: false, hours: "休息日", kind: "休息",
                note: "这天休息，不用上班。" }
       };
-      // ===== 每人每月排班（下标 = 日期，第 0 位留空；只留 12 月）=====
+      // ===== 每人每月排班（下标 = 日期，第 0 位留空）=====
       var PEOPLE_ORDER = ["蔡镇熙","黄茵茵","李怡姗","张佳琪","陈婷婷"];
       var PEOPLE = {
         "蔡镇熙": { 12: [null,
           "A","A","A","A","A","A","A","A","A","A",
           "A","A","A","A","A","OFF","OFF","OFF","A","OFF",
           "OFF","A","A","A","A","A","B","A","A","A","A"
+        ],
+        1: [null,
+          "A","OFF","D","A","OFF","OFF","D","D","D","D",
+          "D","D","D","D","A","D","D","D","D","B",
+          "B","B","B","D","D","D","D","D","D","D",
+          "OFF"
         ]},
         "黄茵茵": { 12: [null,
           "OFF","B","B","B","B","B","B","B","B","B",
           "B","B","OFF","B","C","C","C","C","C","C",
           "C","C","C","C","C","C","OFF","B","B","B","B"
+        ],
+        1: [null,
+          "D","A","A","OFF","A","A","B","B","B","B",
+          "B","B","B","B","B","A","OFF","OFF","C","C",
+          "C","C","C","C","C","B","OFF","B","B","B",
+          "B"
         ]},
         "李怡姗": {
           12: [null,
             "B","B","OFF","A","A","C","C","C","C","C",
             "C","C","C","C","OFF","B","B","B","B","B",
             "B","B","B","B","B","B","A","OFF","OFF","B","B"
+          ],
+          1: [null,
+            "B","B","B","B","B","B","B","B","B","OFF",
+            "C","C","C","C","C","C","C","C","OFF","A",
+            "A","A","A","B","B","B","B","OFF","A","A",
+            "A"
           ]
         },
         "张佳琪": { 12: [null,
           "C","C","C","C","C","OFF","A","A","A","A",
           "A","A","B","B","B","A","A","A","A","A",
           "A","OFF","B","B","B","B","B","B","B","OFF","OFF"
+        ],
+        1: [null,
+          "B","B","B","B","B","B","OFF","A","A","B",
+          "B","B","B","B","B","B","B","B","B","OFF",
+          "OFF","A","A","A","OFF","C","C","C","C","C",
+          "C"
         ]},
         "陈婷婷": { 12: [null,
           "B","OFF","B","B","B","B","B","B","B","B",
           "B","B","B","OFF","B","B","B","B","B","B",
           "B","B","OFF","OFF","OFF","C","C","C","C","C","C"
+        ],
+        1: [null,
+          "C","C","C","C","C","C","C","C","C","C",
+          "OFF","A","A","OFF","OFF","B","B","B","B","D",
+          "A","B","B","OFF","A","A","A","A","B","B",
+          "D"
         ]}
       };
-      var MONTH_META = { 12: { monthIndex: 11, days: 31 } };
+      var MONTH_META = {
+        12: { year: 2026, monthIndex: 11, days: 31 },
+        1:  { year: 2027, monthIndex: 0, days: 31 }
+      };
+      function monthForDate(d){
+        var month = d.getMonth()+1;
+        var meta = MONTH_META[month];
+        return meta && meta.year===d.getFullYear() ? month : null;
+      }
       function monthDataOf(person, monthNum){
         var sched = PEOPLE[person] && PEOPLE[person][monthNum];
         if (!sched) return null;
         var meta = MONTH_META[monthNum];
-        return { monthIndex: meta.monthIndex, days: meta.days, schedule: sched };
+        return { year: meta.year, monthIndex: meta.monthIndex, days: meta.days, schedule: sched };
       }
       function personHasMonth(person, monthNum){
         return !!(PEOPLE[person] && PEOPLE[person][monthNum]);
@@ -442,16 +481,19 @@
       var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
       // 默认月份：优先打开当天所在月份，前提是这个人那个月有排班；否则跳到他有排班的月份
       function defaultMonthFor(person){
-        var realMonth = (now.getFullYear()===2026) ? now.getMonth()+1 : null;
-        if (realMonth && personHasMonth(person, realMonth)) return realMonth;
-        return 12;
+        var actual = monthForDate(now);
+        if (actual && (!person || personHasMonth(person, actual))) return actual;
+        return !person || personHasMonth(person, 1) ? 1 : 12;
       }
-      var viewMonth = currentPerson ? defaultMonthFor(currentPerson) : 12;
+      var viewMonth = defaultMonthFor(currentPerson);
 
-      function shiftOfDate(d){
-        if (!currentPerson || d.getFullYear()!==2026) return null;
-        var md = monthDataOf(currentPerson, d.getMonth()+1);
+      function shiftFor(person, d){
+        var month = monthForDate(d);
+        var md = month && monthDataOf(person, month);
         return md ? md.schedule[d.getDate()] : null;
+      }
+      function shiftOfDate(d){
+        return shiftFor(currentPerson, d);
       }
       function daysWith(code, monthNum){
         var md = monthDataOf(currentPerson, monthNum);
@@ -479,7 +521,7 @@
         return d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · "+WEEK[d.getDay()];
       }
       function isCurrentView(){
-        return now.getFullYear()===2026 && (now.getMonth()+1)===viewMonth;
+        return monthForDate(now)===viewMonth;
       }
       function nextOffText(fromDate){
         // 从 fromDate 的次日起，找排班内下一个休息日
@@ -503,7 +545,7 @@
           badgeEl.textContent = "暂无排班";
           badgeEl.className = "badge OFF";
           shiftEl.innerHTML = "暂无排班";
-          timesEl.innerHTML = "这一天不在 12 月排班表范围内";
+          timesEl.innerHTML = "这一天暂无排班数据";
           noteEl.textContent = "";
           return code;
         }
@@ -534,7 +576,7 @@
       // ===== 接下来 7 天 =====
       function renderWeekStrip(){
         var md = monthDataOf(currentPerson, viewMonth);
-        var start = isCurrentView() ? now : new Date(2026, md.monthIndex, 1);
+        var start = isCurrentView() ? now : new Date(md.year, md.monthIndex, 1);
         document.getElementById("weekSub").textContent = isCurrentView()
           ? "从今天起一周的班次，一眼看完。"
           : "从 "+viewMonth+" 月 1 日起一周的班次，一眼看完。";
@@ -554,17 +596,17 @@
       // ===== 日历 + 统计 =====
       function renderCalendar(){
         var md = monthDataOf(currentPerson, viewMonth);
-        document.getElementById("calTitle").textContent = "2026 年 "+viewMonth+" 月整月排班";
+        document.getElementById("calTitle").textContent = md.year+" 年 "+viewMonth+" 月整月排班";
         document.getElementById("calSub").textContent = "按 "+viewMonth+" 月份考勤表排的。点任意一天，下方详情会跳到那天"+(isCurrentView()?"；带绿框的是今天":"")+"。";
         document.getElementById("calMonthName").textContent = viewMonth+" 月";
         var counts = { A:0, B:0, C:0, D:0, H:0, OFF:0 };
         var html = "";
-        var firstDow = new Date(2026, md.monthIndex, 1).getDay();
+        var firstDow = new Date(md.year, md.monthIndex, 1).getDay();
         for (var bi=0; bi<firstDow; bi++) html += '<span class="day empty"></span>';
         for (var d=1; d<=md.days; d++){
           var cc = md.schedule[d];
           counts[cc]++;
-          var isT = (now.getFullYear()===2026 && now.getMonth()===md.monthIndex && now.getDate()===d);
+          var isT = (isCurrentView() && now.getDate()===d);
           html += '<button type="button" class="day '+cc+(isT?" is-today":"")+'" data-day="'+d+'" aria-label="'+viewMonth+'月'+d+'日 '+SHIFTS[cc].label+'"><span class="dn">'+d+'</span><span class="ds">'+SHIFTS[cc].short+'</span></button>';
         }
         document.getElementById("calGrid").innerHTML = html;
@@ -592,11 +634,14 @@
       function neighborHtml(dayNum){
         if (!dayNum) return "";
         var md = monthDataOf(currentPerson, viewMonth);
-        var prev = md.schedule[dayNum-1], next = md.schedule[dayNum+1];
-        var html = '<div class="neighbor">';
-        html += '<div><span>前一天 '+(dayNum-1>=1?(viewMonth+"/"+(dayNum-1)):"")+'</span>'+(prev?SHIFTS[prev].label+(prev==="OFF"?"":" "+SHIFTS[prev].start):"—")+'</div>';
-        html += '<div><span>后一天 '+(dayNum+1<=md.days?(viewMonth+"/"+(dayNum+1)):"")+'</span>'+(next?SHIFTS[next].label+(next==="OFF"?"":" "+SHIFTS[next].start):"—")+'</div>';
-        return html + '</div>';
+        function neighbor(label, offset){
+          var date = new Date(md.year, md.monthIndex, dayNum+offset);
+          var code = shiftOfDate(date);
+          var stamp = code ? (date.getMonth()+1)+"/"+date.getDate() : "";
+          var text = code ? SHIFTS[code].label+(code==="OFF"?"":" "+SHIFTS[code].start) : "—";
+          return '<div><span>'+label+' '+stamp+'</span>'+text+'</div>';
+        }
+        return '<div class="neighbor">'+neighbor("前一天",-1)+neighbor("后一天",1)+'</div>';
       }
       function renderDetail(code, dayNum){
         var md = monthDataOf(currentPerson, viewMonth);
@@ -607,13 +652,13 @@
         document.querySelectorAll(".day[data-day]").forEach(function(el){
           el.classList.toggle("selected", !!dayNum && parseInt(el.getAttribute("data-day"),10)===dayNum);
         });
-        var dateText = dayNum ? viewMonth+" 月 "+dayNum+" 日 · "+WEEK[new Date(2026, md.monthIndex, dayNum).getDay()] : "班次时间";
+        var dateText = dayNum ? viewMonth+" 月 "+dayNum+" 日 · "+WEEK[new Date(md.year, md.monthIndex, dayNum).getDay()] : "班次时间";
         detailTitle.innerHTML = s.label + "<em>"+dateText+"</em>";
         detailHours.textContent = s.hours;
         if (code==="OFF"){
           var extra = "";
           if (dayNum){
-            var nx = new Date(2026, md.monthIndex, dayNum+1);
+            var nx = new Date(md.year, md.monthIndex, dayNum+1);
             var nc = shiftOfDate(nx);
             extra = nc ? ("<br>第二天 "+(nc==="OFF"?"继续休息":SHIFTS[nc].label+"，"+SHIFTS[nc].start+" 上班")+"。") : "";
           }
@@ -656,8 +701,8 @@
           tc = fillCard("today", now, "今天");
           fillCard("tomorrow", tomorrow, "明天");
         } else {
-          tc = fillCard("today", new Date(2026, md.monthIndex, 1), "");
-          fillCard("tomorrow", new Date(2026, md.monthIndex, 2), "");
+          tc = fillCard("today", new Date(md.year, md.monthIndex, 1), "");
+          fillCard("tomorrow", new Date(md.year, md.monthIndex, 2), "");
         }
         renderWeekStrip();
         renderCalendar();
@@ -685,6 +730,7 @@
       function setPerson(name){
         currentPerson = name;
         savePerson(name);
+        renderWidget();
         // 这个人在当前看的月份没排班时，自动跳到他有排班的月份
         if (!personHasMonth(name, viewMonth)) viewMonth = defaultMonthFor(name);
         document.getElementById("gate").style.display = "none";
@@ -710,43 +756,64 @@
       }
 
       // ===== 小组件：今天 + 明天 + 一周（始终按真实日期；显示本机记住的人，没记住时显示李怡姗）=====
-      var wPerson = loadPerson() || "李怡姗";
-      function wShiftOfDate(d){
-        if (d.getFullYear()!==2026) return null;
-        var md = monthDataOf(wPerson, d.getMonth()+1);
-        return md ? md.schedule[d.getDate()] : null;
+      function renderWidget(){
+        var wPerson = loadPerson() || "李怡姗";
+        function wShiftOfDate(d){ return shiftFor(wPerson, d); }
+        var wSize = document.documentElement.getAttribute("data-hatch-size") || "";
+        var wCompact = (wSize==="small" || wSize==="watch" || wSize==="watch_round");
+        document.getElementById("wDate").textContent = wPerson + " · 今天 "+(now.getMonth()+1)+"月"+now.getDate()+"日 "+WEEK[now.getDay()];
+        var wCode = wShiftOfDate(now), wTmCode = wShiftOfDate(tomorrow);
+        if (wCode){
+          var ws = SHIFTS[wCode];
+          document.getElementById("wShift").textContent = wCode==="OFF" ? "休息" : ws.label;
+          document.getElementById("wTimes").textContent = wCode==="OFF" ? "今天不用上班" :
+            wCompact ? ws.start+" → "+ws.end+(ws.nextDay?" 次日":"") : ws.start+" 上班 → "+ws.end+(ws.nextDay?" (次日)":"")+" 下班";
+        } else {
+          document.getElementById("wShift").textContent = "暂无排班";
+          document.getElementById("wTimes").textContent = "不在排班表内";
+        }
+        var wTm = document.getElementById("wTomorrow");
+        if (wTmCode){
+          var wts = SHIFTS[wTmCode];
+          wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> " +
+            (wTmCode==="OFF" ? "休息 · 不用上班" : wCompact ? wts.short+" 班 "+wts.start : wts.label+" · "+wts.start+" 上班");
+        } else {
+          wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> 暂无排班";
+        }
+        var weekHtml = "";
+        for (var wj=0; wj<7; wj++){
+          var wdd = new Date(now.getFullYear(), now.getMonth(), now.getDate()+wj);
+          var wcc = wShiftOfDate(wdd);
+          weekHtml += '<div class="w-day '+(wcc||"")+(wj===0?" is-today":"")+'">' +
+            '<span class="wd">'+(wj===0?"今天":"周"+WD1[wdd.getDay()])+'</span>' +
+            '<span class="wn">'+wdd.getDate()+'</span>' +
+            '<span class="ws">'+(wcc?SHIFTS[wcc].short:"—")+'</span></div>';
+        }
+        document.getElementById("wWeekGrid").innerHTML = weekHtml;
       }
-      var wSize = document.documentElement.getAttribute("data-hatch-size") || "";
-      var wCompact = (wSize==="small" || wSize==="watch" || wSize==="watch_round");
-      document.getElementById("wDate").textContent = wPerson + " · 今天 "+(now.getMonth()+1)+"月"+now.getDate()+"日 "+WEEK[now.getDay()];
-      var wCode = wShiftOfDate(now), wTmCode = wShiftOfDate(tomorrow);
-      if (wCode){
-        var ws = SHIFTS[wCode];
-        document.getElementById("wShift").textContent = wCode==="OFF" ? "休息" : ws.label;
-        document.getElementById("wTimes").textContent = wCode==="OFF" ? "今天不用上班" :
-          wCompact ? ws.start+" → "+ws.end+(ws.nextDay?" 次日":"") : ws.start+" 上班 → "+ws.end+(ws.nextDay?" (次日)":"")+" 下班";
-      } else {
-        document.getElementById("wShift").textContent = "暂无排班";
-        document.getElementById("wTimes").textContent = "不在排班表内";
+      renderWidget();
+
+      // 页面跨年保持打开时，自动切到新月份。手动查看其他月份时保留选择。
+      var midnightTimer;
+      function refreshDate(){
+        var next = new Date();
+        if (next.toDateString()!==now.toDateString()){
+          var follow = isCurrentView() || !currentPerson;
+          now = next;
+          tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
+          if (follow) viewMonth = defaultMonthFor(currentPerson);
+          if (currentPerson) renderAll();
+          renderWidget();
+        }
+        clearTimeout(midnightTimer);
+        midnightTimer = setTimeout(refreshDate, Math.max(1, tomorrow.getTime()-Date.now()));
       }
-      var wTm = document.getElementById("wTomorrow");
-      if (wTmCode){
-        var wts = SHIFTS[wTmCode];
-        wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> " +
-          (wTmCode==="OFF" ? "休息 · 不用上班" : wCompact ? wts.short+" 班 "+wts.start : wts.label+" · "+wts.start+" 上班");
-      } else {
-        wTm.innerHTML = "<span>明天 "+(tomorrow.getMonth()+1)+"/"+tomorrow.getDate()+"</span> 暂无排班";
-      }
-      var weekHtml = "";
-      for (var wj=0; wj<7; wj++){
-        var wdd = new Date(now.getFullYear(), now.getMonth(), now.getDate()+wj);
-        var wcc = wShiftOfDate(wdd);
-        weekHtml += '<div class="w-day '+(wcc||"")+(wj===0?" is-today":"")+'">' +
-          '<span class="wd">'+(wj===0?"今天":"周"+WD1[wdd.getDay()])+'</span>' +
-          '<span class="wn">'+wdd.getDate()+'</span>' +
-          '<span class="ws">'+(wcc?SHIFTS[wcc].short:"—")+'</span></div>';
-      }
-      document.getElementById("wWeekGrid").innerHTML = weekHtml;
+      refreshDate();
+      window.addEventListener("pageshow", refreshDate);
+      document.addEventListener("visibilitychange", function(){ if (!document.hidden) refreshDate(); });
+      window.addEventListener("storage", function(e){
+        if (e.key===STORE_KEY || e.key===null) renderWidget();
+      });
     </script>
   </body>
 </html>
